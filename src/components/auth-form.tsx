@@ -17,7 +17,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       const password = String(data.get("password") ?? "");
       const result = mode === "login"
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password, options: { data: { full_name: String(data.get("name") ?? "") } } });
+        : await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { full_name: String(data.get("name") ?? "") },
+              emailRedirectTo: `${window.location.origin}/auth/callback`,
+            },
+          });
       if (result.error) throw result.error;
       if (mode === "login") window.location.href = "/area-de-membros";
       else setMessage("Cadastro recebido. Verifique seu e-mail para confirmar a conta.");
@@ -26,7 +33,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     } finally { setLoading(false); }
   }
 
-  return <form className="card mx-auto max-w-md space-y-5" onSubmit={submit}>
+  return <form className="card mx-auto max-w-md space-y-5" method="post" onSubmit={submit}>
     {mode === "signup" && <label className="block"><span className="mb-1 block font-bold text-[#13213f]">Nome completo</span><input className="min-h-11 w-full rounded border border-[#aaa494] bg-white px-3" name="name" autoComplete="name" required /></label>}
     <label className="block"><span className="mb-1 block font-bold text-[#13213f]">E-mail</span><input className="min-h-11 w-full rounded border border-[#aaa494] bg-white px-3" name="email" type="email" autoComplete="email" required /></label>
     <label className="block"><span className="mb-1 block font-bold text-[#13213f]">Senha</span><input className="min-h-11 w-full rounded border border-[#aaa494] bg-white px-3" name="password" type="password" minLength={8} autoComplete={mode === "login" ? "current-password" : "new-password"} required /></label>
