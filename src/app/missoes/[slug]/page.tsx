@@ -1,0 +1,4 @@
+import { notFound } from "next/navigation";
+import { ContentPage } from "@/components/page-shell";
+import { missions } from "@/lib/site-content";
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) { const { slug } = await params; const mission = missions.find((item) => item.slug === slug); if (!mission) notFound(); return <ContentPage eyebrow="Missões" title={mission.title} description={mission.summary}><div className="prose-site"><h2>Sobre esta frente</h2><p>O conteúdo completo, responsável, formas de participação e boletins serão cadastrados pelo painel próprio da missão.</p><h2>Boletim missionário</h2><p>Visitantes verão um resumo público. Membros autenticados poderão acessar o conteúdo completo conforme as permissões definidas.</p></div></ContentPage>; }
