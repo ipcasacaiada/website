@@ -1,0 +1,193 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * IPCC — Igreja Presbiteriana Conservadora do Centro
+ * Rebrand oficial:
+ *   Areia (Sand)        #D9C892   — primary
+ *   Marinho (Navy)      #13213F   — institutional dark / text
+ *   Bronze              #A87A2E   — accent / CTA
+ *   Verde Oliva         #9BB89A   — success / harmony
+ *   Off-white           #F2F1EC   — backgrounds
+ * Tipografia:
+ *   Libre Baskerville   — títulos (substituto Mission Gothic Serif)
+ *   Inter               — UI / body
+ */
+
+@theme inline {
+  --font-serif: "Libre Baskerville", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+
+  --color-sand: var(--sand);
+  --color-navy: var(--navy);
+  --color-bronze: var(--bronze);
+  --color-olive: var(--olive);
+  --color-offwhite: var(--offwhite);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --shadow-elegant: 0 10px 40px -12px color-mix(in oklab, var(--navy) 30%, transparent);
+  --shadow-card: 0 4px 20px -8px color-mix(in oklab, var(--navy) 18%, transparent);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Marca IPCC */
+  --sand: oklch(0.86 0.07 92); /* #D9C892 */
+  --navy: oklch(0.25 0.06 265); /* #13213F */
+  --bronze: oklch(0.55 0.12 70); /* #A87A2E */
+  --olive: oklch(0.78 0.05 145); /* #9BB89A */
+  --offwhite: oklch(0.96 0.005 90); /* #F2F1EC */
+
+  /* Tokens semânticos — Light (institucional) */
+  --background: var(--offwhite);
+  --foreground: var(--navy);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--navy);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--navy);
+
+  --primary: var(--navy);
+  --primary-foreground: var(--sand);
+
+  --secondary: var(--sand);
+  --secondary-foreground: var(--navy);
+
+  --muted: oklch(0.93 0.01 90);
+  --muted-foreground: oklch(0.45 0.03 265);
+
+  --accent: var(--bronze);
+  --accent-foreground: oklch(0.98 0.005 90);
+
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.98 0.005 90);
+
+  --border: oklch(0.88 0.02 90);
+  --input: oklch(0.88 0.02 90);
+  --ring: var(--bronze);
+
+  --chart-1: var(--navy);
+  --chart-2: var(--bronze);
+  --chart-3: var(--sand);
+  --chart-4: var(--olive);
+  --chart-5: oklch(0.55 0.08 265);
+
+  --sidebar: var(--navy);
+  --sidebar-foreground: var(--sand);
+  --sidebar-primary: var(--sand);
+  --sidebar-primary-foreground: var(--navy);
+  --sidebar-accent: oklch(0.3 0.05 265);
+  --sidebar-accent-foreground: var(--sand);
+  --sidebar-border: oklch(0.3 0.05 265);
+  --sidebar-ring: var(--bronze);
+}
+
+.dark {
+  --background: var(--navy);
+  --foreground: var(--sand);
+  --card: oklch(0.3 0.05 265);
+  --card-foreground: var(--sand);
+  --popover: oklch(0.3 0.05 265);
+  --popover-foreground: var(--sand);
+
+  --primary: var(--sand);
+  --primary-foreground: var(--navy);
+
+  --secondary: oklch(0.32 0.05 265);
+  --secondary-foreground: var(--sand);
+
+  --muted: oklch(0.3 0.04 265);
+  --muted-foreground: oklch(0.78 0.04 90);
+
+  --accent: var(--bronze);
+  --accent-foreground: var(--offwhite);
+
+  --destructive: oklch(0.65 0.2 22);
+  --destructive-foreground: var(--offwhite);
+
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: var(--bronze);
+
+  --sidebar: oklch(0.2 0.05 265);
+  --sidebar-foreground: var(--sand);
+  --sidebar-primary: var(--bronze);
+  --sidebar-primary-foreground: var(--offwhite);
+  --sidebar-accent: oklch(0.28 0.05 265);
+  --sidebar-accent-foreground: var(--sand);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: var(--bronze);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-serif {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+}

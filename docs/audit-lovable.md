@@ -1,17 +1,17 @@
 # Auditoria do projeto Lovable
 
-## Aproveitado
+## Recuperado no #0001
 
-- Direção visual sóbria e acolhedora.
-- Paleta com azul-marinho, areia, bronze, verde suave e fundo claro.
-- Brasão em SVG, recriado como componente local.
-- Hierarquia e intenção das páginas públicas.
+- HTML/CSS e componentes React do frontend aprovado.
+- Direção visual sóbria e acolhedora, incluindo paleta, tipografia, espaçamento e responsividade.
+- Brasão em SVG como componente local.
+- Rotas, hierarquia e conteúdo visual das páginas públicas e telas internas existentes.
 
 ## Não transportado
 
 - Pacotes e configuração `@lovable.dev`.
 - Backend e migrações existentes.
-- Dados mockados que aparentavam funcionalidades reais.
+- Banco, dados e migrações antigas do protótipo.
 - Botões com `alert()`, links `#` e dashboards placeholder.
 - Políticas de acesso incompatíveis com a separação de dados sensíveis.
 
@@ -23,4 +23,4 @@
 - O frontend concedia acesso amplo ao admin, inclusive em áreas que deveriam ser reservadas.
 - Conteúdos, endereço, mapa, canais sociais e dados de contribuição incluíam placeholders.
 
-O código antigo foi preservado temporariamente fora do repositório apenas para conferência visual durante o trabalho `#0000`.
+O código visual foi recuperado de um objeto Git histórico e passou a ser versionado neste repositório no trabalho `#0001`. A origem e os limites dessa recuperação estão descritos em `docs/visual-baseline.md`.

@@ -29,14 +29,15 @@ npx supabase config push
 npx supabase db push --include-seed
 ```
 
-As variáveis públicas ficam em `.env.local`, que é ignorado pelo Git. Chaves secretas e `service_role` nunca devem usar o prefixo `NEXT_PUBLIC_`.
+As variáveis públicas do Vite ficam em `.env.local`, que é ignorado pelo Git, e usam o prefixo `VITE_`. Chaves secretas e `service_role` nunca devem usar esse prefixo nem ser disponibilizadas ao frontend.
 
 ## Validação antes de commit
 
 ```bash
 npm run lint
+npm run typecheck
 npm run build
 npm audit
 ```
 
-O GitHub Actions repete lint e build em cada push e pull request.
+O GitHub Actions repete lint, verificação de tipos e build em cada push e pull request.
