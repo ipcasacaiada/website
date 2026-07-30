@@ -21,6 +21,10 @@ Repositório GitHub: `https://github.com/arthurlma/site-ipcc`.
 - Configuração de autenticação: `supabase/config.toml`
 - Dados iniciais não sensíveis: `supabase/seed.sql`
 
+### Confirmação de e-mail
+
+A confirmação de e-mail está temporariamente desabilitada no ambiente de desenvolvimento enquanto o provedor SMTP transacional não estiver configurado. Antes da publicação, configure o SMTP, reative `auth.email.enable_confirmations` e valide cadastro, entrega, confirmação e recuperação de senha.
+
 Comandos usuais:
 
 ```bash
