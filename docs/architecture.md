@@ -1,16 +1,16 @@
-# Arquitetura — #0000
+# Arquitetura — fundação #0000 e frontend #0001
 
 ## Decisão
 
-O projeto foi desacoplado integralmente do Lovable. A identidade visual é preservada como direção de design, mas a aplicação é uma base nova.
+O projeto foi desacoplado integralmente do Lovable. O frontend aprovado foi recuperado como baseline visual, mas a infraestrutura, as dependências, o banco e a evolução do produto são controlados neste repositório.
 
 ## Camadas
 
-- Site público: componentes renderizados pelo Next.js para acessibilidade e SEO.
+- Site público: rotas e componentes React renderizados pelo TanStack Start, com Vite e suporte a SSR.
 - Área autenticada: sessão do Supabase, painel único e permissões acumulativas por função.
 - Dados: PostgreSQL do Supabase com RLS negando acesso por padrão.
 - Arquivos: Storage privado para dados internos; conteúdo público terá buckets próprios.
-- Operações: Server Actions/Route Handlers validarão regras críticas no servidor.
+- Operações: funções de servidor e regras do Supabase validarão as operações críticas fora do navegador.
 
 ## Segurança
 
@@ -22,8 +22,9 @@ O projeto foi desacoplado integralmente do Lovable. A identidade visual é prese
 - Dados pastorais e diaconais sensíveis não compartilharão a mesma política de leitura.
 - Dependências transitivas vulneráveis são substituídas por versões corrigidas e o build é validado após a substituição.
 
-## Escopo do #0000
+## Escopo dos trabalhos concluídos
 
-Incluído: sistema visual, navegação pública, páginas essenciais, formulário de autenticação, schema inicial e documentação.
+- `#0000`: Git, Supabase, schema inicial, segurança-base e documentação operacional.
+- `#0001`: HTML/CSS/componentes visuais recuperados, navegação pública, autenticação conectada ao Supabase próprio e remoção das dependências do Lovable.
 
-Não incluído: dashboard funcional, CMS, central de solicitações, notificações reais, mensagens em massa e painéis administrativos. Esses itens devem ser trabalhos numerados separados para permitir revisão de segurança e commits pequenos.
+Ainda não incluído: dashboard integralmente funcional, CMS, central de solicitações, notificações reais, mensagens em massa e painéis administrativos. Esses itens devem ser trabalhos numerados separados para permitir revisão de segurança e commits pequenos.
