@@ -1,7 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import type { AppRole, AuthResult, AuthSession, AuthUser, Profile } from "@/lib/auth-types";
+import type {
+  ActionResult,
+  AppRole,
+  AuthResult,
+  AuthSession,
+  AuthUser,
+  Profile,
+  SignUpResult,
+} from "@/lib/auth-types";
 import {
+  confirmEmail as confirmEmailRequest,
   getSession,
+  requestPasswordReset as requestPasswordResetRequest,
+  resendConfirmation as resendConfirmationRequest,
+  resetPassword as resetPasswordRequest,
   signIn as signInRequest,
   signOut as signOutRequest,
   signUp as signUpRequest,
@@ -23,8 +35,12 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   hasRole: (role: AppRole) => boolean;
   signIn: (email: string, password: string) => Promise<AuthResult>;
-  signUp: (input: SignUpInput) => Promise<AuthResult>;
+  signUp: (input: SignUpInput) => Promise<SignUpResult>;
   signOut: () => Promise<void>;
+  confirmEmail: (token: string) => Promise<AuthResult>;
+  resendConfirmation: (email: string) => Promise<ActionResult>;
+  requestPasswordReset: (email: string) => Promise<ActionResult>;
+  resetPassword: (token: string, password: string) => Promise<AuthResult>;
   refreshSession: () => Promise<void>;
 }
 
@@ -67,15 +83,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const signUp = useCallback(async (input: SignUpInput): Promise<AuthResult> => {
+  const signUp = useCallback(async (input: SignUpInput): Promise<SignUpResult> => {
     try {
-      const result = await signUpRequest({ data: input });
+      return await signUpRequest({ data: input });
+    } catch (error) {
+      return { ok: false, error: errorMessage(error) };
+    }
+  }, []);
+
+  const confirmEmail = useCallback(async (token: string): Promise<AuthResult> => {
+    try {
+      const result = await confirmEmailRequest({ data: { token } });
       if (result.ok) setSession(result.session);
       return result;
     } catch (error) {
       return { ok: false, error: errorMessage(error) };
     }
   }, []);
+
+  const resendConfirmation = useCallback(async (email: string): Promise<ActionResult> => {
+    try {
+      return await resendConfirmationRequest({ data: { email } });
+    } catch (error) {
+      return { ok: false, error: errorMessage(error) };
+    }
+  }, []);
+
+  const requestPasswordReset = useCallback(async (email: string): Promise<ActionResult> => {
+    try {
+      return await requestPasswordResetRequest({ data: { email } });
+    } catch (error) {
+      return { ok: false, error: errorMessage(error) };
+    }
+  }, []);
+
+  const resetPassword = useCallback(
+    async (token: string, password: string): Promise<AuthResult> => {
+      try {
+        const result = await resetPasswordRequest({ data: { token, password } });
+        if (result.ok) setSession(result.session);
+        return result;
+      } catch (error) {
+        return { ok: false, error: errorMessage(error) };
+      }
+    },
+    [],
+  );
 
   const signOut = useCallback(async () => {
     try {
@@ -102,6 +155,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signIn,
         signUp,
         signOut,
+        confirmEmail,
+        resendConfirmation,
+        requestPasswordReset,
+        resetPassword,
         refreshSession,
       }}
     >

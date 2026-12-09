@@ -40,3 +40,8 @@ export interface AuthSession {
 }
 
 export type AuthResult = { ok: true; session: AuthSession } | { ok: false; error: string };
+
+export type SignUpResult =
+  { ok: true; requiresEmailConfirmation: true } | { ok: false; error: string };
+
+export type ActionResult = { ok: true } | { ok: false; error: string };

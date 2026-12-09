@@ -10,6 +10,7 @@ O frontend preserva o HTML, o CSS, os componentes e a identidade visual aprovado
 - Tailwind CSS 4
 - Cloudflare Workers com D1 para banco e sessões
 - Autenticação própria por e-mail e senha (PBKDF2 + cookie HttpOnly)
+- Resend para confirmação de e-mail e recuperação de senha
 - Implantação no Cloudflare Workers
 
 ## Desenvolvimento local
@@ -20,19 +21,30 @@ O frontend preserva o HTML, o CSS, os componentes e a identidade visual aprovado
 npm install
 ```
 
-2. Crie o banco D1 (uma vez) e guarde o ID retornado:
+2. Configure os secrets locais:
 
 ```bash
+cp .dev.vars.example .dev.vars
+```
+
+Preencha `RESEND_API_KEY` com uma chave do [Resend](https://resend.com/api-keys). O remetente `EMAIL_FROM` está definido em `cloudflare.config.ts`; para testes locais, o Resend permite usar `onboarding@resend.dev` apenas para o e-mail da própria conta, sobrescrevendo `EMAIL_FROM` no `.dev.vars`.
+
+3. Crie o banco D1 (uma vez) e guarde o ID retornado:
+
+```bash
+npx cf auth login
 npx cf d1 create website
 ```
 
-3. Aplique as migrações no D1 local:
+4. Aplique as migrações no D1 local:
 
 ```bash
 npx cf d1 migrations apply <DATABASE_ID> --local
 ```
 
-4. Inicie o servidor:
+O `vite dev` não aplica migrações automaticamente. O D1 local é um estado separado em `.cloudflare/state`; rode `--local` de novo sempre que novas migrações forem adicionadas.
+
+5. Inicie o servidor:
 
 ```bash
 npm run dev
@@ -50,7 +62,9 @@ npx cf d1 migrations apply <DATABASE_ID> --remote
 npm run deploy
 ```
 
-`npm run deploy` executa `cf deploy`, que gera o build e publica o Worker. Para validar o empacotamento sem publicar, rode `npx cf deploy --dry-run`.
+Antes do primeiro deploy, configure `RESEND_API_KEY` como secret do Worker no dashboard: **Workers & Pages → ipcasacaiada → Settings → Variables and Secrets → Add**. O remetente `EMAIL_FROM` fica versionado em `cloudflare.config.ts`. Para validar o empacotamento sem publicar, rode `npx cf deploy --dry-run`.
+
+Em produção, o job de deploy do GitHub Actions aplica as migrações pendentes antes de publicar. O comando `--remote` manual é necessário apenas na primeira configuração ou em um deploy manual.
 
 Com os secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` e a variable `CLOUDFLARE_D1_DATABASE_ID` configurados no environment `production` do GitHub, merges na branch `main` aplicam as migrações e publicam automaticamente pelo GitHub Actions.
 
@@ -60,6 +74,7 @@ Com os secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` e a variable `CL
 - Banco: Cloudflare D1 `website`, binding `DB`.
 - Schema e dados iniciais: `migrations/`.
 - Sessões e credenciais: D1; senhas protegidas com PBKDF2-SHA256.
+- E-mails transacionais: Resend; `EMAIL_FROM` versionado em `cloudflare.config.ts` e `RESEND_API_KEY` configurada no Worker pelo dashboard.
 - Autenticação de deploy: `npx cf auth login`.
 
 ## Organização dos trabalhos

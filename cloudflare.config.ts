@@ -1,5 +1,7 @@
 import { bindings, type CloudflareConfig } from "cf/config";
 
+const EMAIL_FROM = "Igreja Presbiteriana de Casa Caiada <nao-responda@send.ipcasacaiada.org.br>";
+
 export default {
   worker: {
     name: "ipcasacaiada",
@@ -10,6 +12,8 @@ export default {
     entrypoint: "@tanstack/react-start/server-entry",
     env: {
       DB: bindings.d1({ name: "website" }),
+      RESEND_API_KEY: bindings.secret(),
+      EMAIL_FROM: bindings.text(EMAIL_FROM),
     },
   },
 } satisfies CloudflareConfig;

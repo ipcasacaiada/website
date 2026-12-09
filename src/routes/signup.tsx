@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -25,12 +25,13 @@ export const Route = createFileRoute("/signup")({
 });
 
 function SignupPage() {
-  const navigate = useNavigate();
-  const { signUp } = useAuth();
+  const { signUp, resendConfirmation } = useAuth();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -46,71 +47,121 @@ function SignupPage() {
       toast.error(result.error);
       return;
     }
-    toast.success("Conta criada! Bem-vindo à Igreja Presbiteriana de Casa Caiada.");
-    void navigate({ to: "/dashboard" });
+    setSentTo(parsed.data.email);
+    toast.success("Conta criada! Confirme seu e-mail para ativar o acesso.");
+  }
+
+  async function handleResend() {
+    if (!sentTo) return;
+
+    setResending(true);
+    const result = await resendConfirmation(sentTo);
+    setResending(false);
+
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+
+    toast.success("Se a conta ainda estiver pendente, enviaremos um novo link de confirmação.");
   }
 
   return (
     <AuthShell>
-      <h1 className="font-serif text-2xl font-bold text-foreground">Crie sua conta</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Cadastro inicial — você poderá completar seu perfil em seguida.
-      </p>
+      <h1 className="font-serif text-2xl font-bold text-foreground">
+        {sentTo ? "Confirme seu e-mail" : "Crie sua conta"}
+      </h1>
 
-      <form onSubmit={handleSubmit} className="mt-7 space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="fullName">Nome completo</Label>
-          <Input
-            id="fullName"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            required
-            maxLength={120}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="email">E-mail</Label>
-          <Input
-            id="email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="password">Senha</Label>
-          <Input
-            id="password"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={6}
-          />
-          <p className="text-xs text-muted-foreground">
-            Mínimo de 8 caracteres, com letras maiúsculas, minúsculas e números.
+      {sentTo ? (
+        <>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Enviamos um link de confirmação para{" "}
+            <strong className="text-foreground">{sentTo}</strong>. Confirme o e-mail para ativar sua
+            conta.
           </p>
-        </div>
+          <p className="mt-3 text-sm text-muted-foreground">
+            O link expira em 24 horas. Confira também a caixa de spam.
+          </p>
 
-        <Button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
-          size="lg"
-        >
-          {loading ? "Criando..." : "Criar conta"}
-        </Button>
-      </form>
+          <Button
+            type="button"
+            onClick={handleResend}
+            disabled={resending}
+            className="mt-7 w-full bg-accent text-accent-foreground hover:bg-accent/90"
+            size="lg"
+          >
+            {resending ? "Reenviando..." : "Reenviar e-mail"}
+          </Button>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        Já possui conta?{" "}
-        <Link to="/login" className="font-medium text-accent hover:underline">
-          Entrar
-        </Link>
-      </p>
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Já confirmou?{" "}
+            <Link to="/login" className="font-medium text-accent hover:underline">
+              Entrar
+            </Link>
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Cadastro inicial — você poderá completar seu perfil em seguida.
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="fullName">Nome completo</Label>
+              <Input
+                id="fullName"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+                maxLength={120}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">E-mail</Label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Senha</Label>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={8}
+              />
+              <p className="text-xs text-muted-foreground">
+                Mínimo de 8 caracteres, com letras maiúsculas, minúsculas e números.
+              </p>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+              size="lg"
+            >
+              {loading ? "Criando..." : "Criar conta"}
+            </Button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Já possui conta?{" "}
+            <Link to="/login" className="font-medium text-accent hover:underline">
+              Entrar
+            </Link>
+          </p>
+        </>
+      )}
     </AuthShell>
   );
 }

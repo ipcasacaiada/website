@@ -15,11 +15,14 @@ O projeto foi desacoplado integralmente do Lovable. O frontend aprovado foi recu
 ## Segurança
 
 - Perfis pessoais e papéis são tabelas separadas.
-- Toda conta começa como `visitor` no cadastro.
+- Toda conta começa como `visitor` no cadastro e só entra após confirmar o e-mail.
 - Senhas são protegidas com PBKDF2-SHA256 e salt individual.
 - Tokens de sessão são aleatórios; o D1 guarda apenas o hash SHA-256.
+- Tokens de confirmação de e-mail e recuperação de senha são de uso único, com expiração e armazenados apenas como hash.
+- A recuperação de senha invalida todas as sessões existentes da conta.
 - O cookie de sessão é HttpOnly, SameSite=Lax e Secure em HTTPS.
 - O cliente não acessa o D1 diretamente; todas as operações passam por server functions.
+- E-mails transacionais são enviados pelo Resend; a API key fica apenas no secret do Worker e o remetente fica versionado em `cloudflare.config.ts`.
 - Permissões de oficiais e líderes serão acrescentadas por trilha e testadas com usuários reais de cada papel.
 - Dados pastorais e diaconais sensíveis exigirão autorização específica por papel.
 - Dependências transitivas vulneráveis são substituídas por versões corrigidas e o build é validado após a substituição.

@@ -39,6 +39,7 @@ yarn-error.log*
 /.wrangler
 /.cloudflare
 .dev.vars*
+!.dev.vars.example
 
 # typescript
 *.tsbuildinfo

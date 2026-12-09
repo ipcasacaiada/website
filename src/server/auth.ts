@@ -3,15 +3,28 @@ import {
   deleteCookie,
   getCookie,
   getRequestProtocol,
+  getRequestUrl,
   setCookie,
 } from "@tanstack/react-start/server";
 import { z } from "zod";
-import type { AppRole, AuthResult, AuthSession, Profile } from "@/lib/auth-types";
+import type {
+  ActionResult,
+  AppRole,
+  AuthResult,
+  AuthSession,
+  Profile,
+  SignUpResult,
+} from "@/lib/auth-types";
 import { getDb } from "./db";
+import { sendConfirmationEmail, sendPasswordResetEmail } from "./email";
 
 const SESSION_COOKIE = "ipcc_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
+const EMAIL_CONFIRMATION_TTL_SECONDS = 60 * 60 * 24;
+const PASSWORD_RESET_TTL_SECONDS = 60 * 60;
+const AUTH_EMAIL_COOLDOWN_SECONDS = 60;
 const PASSWORD_ITERATIONS = 210_000;
+const PASSWORD_MESSAGE = "Senha deve ter ao menos 8 caracteres";
 
 const emailSchema = z
   .string()
@@ -25,16 +38,29 @@ const signInSchema = z.object({
   password: z.string().min(1, "Informe a senha").max(128),
 });
 
+const passwordSchema = z
+  .string()
+  .min(8, PASSWORD_MESSAGE)
+  .max(128)
+  .regex(/[a-z]/, "A senha deve conter letras minúsculas")
+  .regex(/[A-Z]/, "A senha deve conter letras maiúsculas")
+  .regex(/[0-9]/, "A senha deve conter números");
+
 const signUpSchema = z.object({
   fullName: z.string().trim().min(2, "Nome muito curto").max(120),
   email: emailSchema,
-  password: z
-    .string()
-    .min(8, "Senha deve ter ao menos 8 caracteres")
-    .max(128)
-    .regex(/[a-z]/, "A senha deve conter letras minúsculas")
-    .regex(/[A-Z]/, "A senha deve conter letras maiúsculas")
-    .regex(/[0-9]/, "A senha deve conter números"),
+  password: passwordSchema,
+});
+
+const emailOnlySchema = z.object({ email: emailSchema });
+
+const tokenSchema = z.object({
+  token: z.string().trim().min(20, "Link inválido").max(200),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().trim().min(20, "Link inválido").max(200),
+  password: passwordSchema,
 });
 
 const ROLE_MAP: Record<string, AppRole> = {
@@ -55,7 +81,14 @@ interface UserRow {
   email: string;
   password_hash: string;
   active: number;
+  email_verified_at: string | null;
 }
+
+interface AuthTokenRow {
+  user_id: string;
+}
+
+type AuthTokenPurpose = "email_confirmation" | "password_reset";
 
 interface ProfileRow {
   id: string;
@@ -171,6 +204,104 @@ function randomToken(): string {
   return toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
 }
 
+function appOrigin(): string {
+  return getRequestUrl().origin;
+}
+
+function authLink(path: string, token: string): string {
+  const url = new URL(path, appOrigin());
+  url.searchParams.set("token", token);
+  return url.toString();
+}
+
+async function issueAuthToken(
+  userId: string,
+  purpose: AuthTokenPurpose,
+  ttlSeconds: number,
+): Promise<string> {
+  const db = getDb();
+  const token = randomToken();
+  const tokenHash = await sha256Hex(token);
+  const now = Date.now();
+
+  await db.batch([
+    db.prepare("DELETE FROM auth_tokens WHERE expires_at <= ?").bind(now),
+    db
+      .prepare(
+        "UPDATE auth_tokens SET consumed_at = ? WHERE user_id = ? AND purpose = ? AND consumed_at IS NULL",
+      )
+      .bind(new Date(now).toISOString(), userId, purpose),
+    db
+      .prepare(
+        "INSERT INTO auth_tokens (token_hash, user_id, purpose, expires_at, created_at) VALUES (?, ?, ?, ?, ?)",
+      )
+      .bind(tokenHash, userId, purpose, now + ttlSeconds * 1000, now),
+  ]);
+
+  return token;
+}
+
+async function hasRecentAuthEmail(userId: string, purpose: AuthTokenPurpose): Promise<boolean> {
+  const row = await getDb()
+    .prepare(
+      "SELECT created_at FROM auth_tokens WHERE user_id = ? AND purpose = ? ORDER BY created_at DESC LIMIT 1",
+    )
+    .bind(userId, purpose)
+    .first<{ created_at: number }>();
+
+  return row ? Date.now() - row.created_at < AUTH_EMAIL_COOLDOWN_SECONDS * 1000 : false;
+}
+
+async function consumeAuthToken(token: string, purpose: AuthTokenPurpose): Promise<string | null> {
+  const db = getDb();
+  const tokenHash = await sha256Hex(token);
+  const now = Date.now();
+
+  const result = await db
+    .prepare(
+      "UPDATE auth_tokens SET consumed_at = ? WHERE token_hash = ? AND purpose = ? AND consumed_at IS NULL AND expires_at > ?",
+    )
+    .bind(new Date(now).toISOString(), tokenHash, purpose, now)
+    .run();
+
+  if (!result.meta.changes) return null;
+
+  const row = await db
+    .prepare("SELECT user_id FROM auth_tokens WHERE token_hash = ?")
+    .bind(tokenHash)
+    .first<AuthTokenRow>();
+
+  return row?.user_id ?? null;
+}
+
+async function sendConfirmation(user: {
+  id: string;
+  email: string;
+  full_name: string;
+}): Promise<void> {
+  const token = await issueAuthToken(user.id, "email_confirmation", EMAIL_CONFIRMATION_TTL_SECONDS);
+
+  await sendConfirmationEmail({
+    to: user.email,
+    name: user.full_name,
+    url: authLink("/confirmar-email", token),
+  });
+}
+
+async function sendPasswordReset(user: {
+  id: string;
+  email: string;
+  full_name: string;
+}): Promise<void> {
+  const token = await issueAuthToken(user.id, "password_reset", PASSWORD_RESET_TTL_SECONDS);
+
+  await sendPasswordResetEmail({
+    to: user.email,
+    name: user.full_name,
+    url: authLink("/redefinir-senha", token),
+  });
+}
+
 function mapProfile(row: ProfileRow): Profile {
   return {
     id: row.id,
@@ -209,10 +340,10 @@ async function buildSession(userId: string): Promise<AuthSession | null> {
   const db = getDb();
 
   const user = await db
-    .prepare("SELECT id, email, active FROM users WHERE id = ?")
+    .prepare("SELECT id, email, active, email_verified_at FROM users WHERE id = ?")
     .bind(userId)
-    .first<{ id: string; email: string; active: number }>();
-  if (!user || !user.active) return null;
+    .first<{ id: string; email: string; active: number; email_verified_at: string | null }>();
+  if (!user || !user.active || !user.email_verified_at) return null;
 
   const profile = await db
     .prepare("SELECT * FROM profiles WHERE id = ?")
@@ -287,7 +418,9 @@ export const signIn = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<AuthResult> => {
     const db = getDb();
     const user = await db
-      .prepare("SELECT id, email, password_hash, active FROM users WHERE email = ?")
+      .prepare(
+        "SELECT id, email, password_hash, active, email_verified_at FROM users WHERE email = ?",
+      )
       .bind(data.email)
       .first<UserRow>();
 
@@ -297,6 +430,13 @@ export const signIn = createServerFn({ method: "POST" })
 
     if (!user.active) {
       return { ok: false, error: "Conta inativa. Procure a secretaria da igreja." };
+    }
+
+    if (!user.email_verified_at) {
+      return {
+        ok: false,
+        error: "Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.",
+      };
     }
 
     await createSession(user.id);
@@ -311,7 +451,7 @@ export const signIn = createServerFn({ method: "POST" })
 
 export const signUp = createServerFn({ method: "POST" })
   .validator((data: unknown) => signUpSchema.parse(data))
-  .handler(async ({ data }): Promise<AuthResult> => {
+  .handler(async ({ data }): Promise<SignUpResult> => {
     const db = getDb();
     const existing = await db
       .prepare("SELECT id FROM users WHERE email = ?")
@@ -349,13 +489,163 @@ export const signUp = createServerFn({ method: "POST" })
       throw error;
     }
 
-    await createSession(userId);
+    try {
+      await sendConfirmation({
+        id: userId,
+        email: data.email,
+        full_name: data.fullName,
+      });
+    } catch (error) {
+      console.error("[auth] Falha ao enviar confirmação de e-mail:", error);
+      await db.prepare("DELETE FROM users WHERE id = ?").bind(userId).run();
+      return {
+        ok: false,
+        error: "Não foi possível enviar o e-mail de confirmação. Tente novamente em instantes.",
+      };
+    }
+
+    return { ok: true, requiresEmailConfirmation: true };
+  });
+
+export const confirmEmail = createServerFn({ method: "POST" })
+  .validator((data: unknown) => tokenSchema.parse(data))
+  .handler(async ({ data }): Promise<AuthResult> => {
+    const userId = await consumeAuthToken(data.token, "email_confirmation");
+
+    if (!userId) {
+      return {
+        ok: false,
+        error: "Link inválido ou expirado. Solicite um novo e-mail de confirmação.",
+      };
+    }
+
+    const db = getDb();
+    const now = new Date().toISOString();
+
+    await db
+      .prepare(
+        "UPDATE users SET email_verified_at = ?, updated_at = ? WHERE id = ? AND email_verified_at IS NULL",
+      )
+      .bind(now, now, userId)
+      .run();
+
     const session = await buildSession(userId);
 
     if (!session) {
-      return { ok: false, error: "Não foi possível concluir o cadastro" };
+      return {
+        ok: false,
+        error: "Não foi possível confirmar esta conta. Procure a secretaria da igreja.",
+      };
     }
 
+    await createSession(userId);
+    return { ok: true, session };
+  });
+
+export const resendConfirmation = createServerFn({ method: "POST" })
+  .validator((data: unknown) => emailOnlySchema.parse(data))
+  .handler(async ({ data }): Promise<ActionResult> => {
+    const user = await getDb()
+      .prepare(
+        `SELECT u.id, u.email, u.active, u.email_verified_at, p.full_name
+         FROM users u
+         LEFT JOIN profiles p ON p.id = u.id
+         WHERE u.email = ?`,
+      )
+      .bind(data.email)
+      .first<{
+        id: string;
+        email: string;
+        active: number;
+        email_verified_at: string | null;
+        full_name: string | null;
+      }>();
+
+    if (!user || !user.active || user.email_verified_at) return { ok: true };
+    if (await hasRecentAuthEmail(user.id, "email_confirmation")) return { ok: true };
+
+    try {
+      await sendConfirmation({
+        id: user.id,
+        email: user.email,
+        full_name: user.full_name ?? user.email,
+      });
+    } catch (error) {
+      console.error("[auth] Falha ao reenviar confirmação de e-mail:", error);
+    }
+
+    return { ok: true };
+  });
+
+export const requestPasswordReset = createServerFn({ method: "POST" })
+  .validator((data: unknown) => emailOnlySchema.parse(data))
+  .handler(async ({ data }): Promise<ActionResult> => {
+    const user = await getDb()
+      .prepare(
+        `SELECT u.id, u.email, u.active, p.full_name
+         FROM users u
+         LEFT JOIN profiles p ON p.id = u.id
+         WHERE u.email = ?`,
+      )
+      .bind(data.email)
+      .first<{
+        id: string;
+        email: string;
+        active: number;
+        full_name: string | null;
+      }>();
+
+    if (!user || !user.active) return { ok: true };
+    if (await hasRecentAuthEmail(user.id, "password_reset")) return { ok: true };
+
+    try {
+      await sendPasswordReset({
+        id: user.id,
+        email: user.email,
+        full_name: user.full_name ?? user.email,
+      });
+    } catch (error) {
+      console.error("[auth] Falha ao enviar recuperação de senha:", error);
+    }
+
+    return { ok: true };
+  });
+
+export const resetPassword = createServerFn({ method: "POST" })
+  .validator((data: unknown) => resetPasswordSchema.parse(data))
+  .handler(async ({ data }): Promise<AuthResult> => {
+    const userId = await consumeAuthToken(data.token, "password_reset");
+
+    if (!userId) {
+      return {
+        ok: false,
+        error: "Link inválido ou expirado. Solicite uma nova recuperação de senha.",
+      };
+    }
+
+    const db = getDb();
+    const passwordHash = await hashPassword(data.password);
+    const now = new Date().toISOString();
+
+    await db.batch([
+      db
+        .prepare(
+          "UPDATE users SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, ?), updated_at = ? WHERE id = ?",
+        )
+        .bind(passwordHash, now, now, userId),
+      db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId),
+    ]);
+
+    const session = await buildSession(userId);
+
+    if (!session) {
+      return {
+        ok: false,
+        error: "Não foi possível redefinir a senha desta conta. Procure a secretaria da igreja.",
+      };
+    }
+
+    await createSession(userId);
     return { ok: true, session };
   });
 

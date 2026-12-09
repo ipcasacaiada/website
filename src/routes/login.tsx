@@ -19,10 +19,11 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { signIn } = useAuth();
+  const { signIn, resendConfirmation } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -40,6 +41,25 @@ function LoginPage() {
     }
     toast.success("Bem-vindo de volta!");
     void navigate({ to: "/dashboard" });
+  }
+
+  async function handleResend() {
+    const parsed = schema.shape.email.safeParse(email);
+    if (!parsed.success) {
+      toast.error("Informe seu e-mail para reenviar a confirmação.");
+      return;
+    }
+
+    setResending(true);
+    const result = await resendConfirmation(parsed.data);
+    setResending(false);
+
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+
+    toast.success("Se houver uma conta pendente, enviaremos um novo link de confirmação.");
   }
 
   return (
@@ -60,7 +80,12 @@ function LoginPage() {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="password">Senha</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="password">Senha</Label>
+            <Link to="/recuperar-senha" className="text-xs font-medium text-accent hover:underline">
+              Esqueceu a senha?
+            </Link>
+          </div>
           <Input
             id="password"
             type="password"
@@ -79,6 +104,15 @@ function LoginPage() {
         >
           {loading ? "Entrando..." : "Entrar"}
         </Button>
+
+        <button
+          type="button"
+          onClick={handleResend}
+          disabled={resending}
+          className="w-full text-center text-xs text-muted-foreground transition-colors hover:text-accent disabled:opacity-60"
+        >
+          {resending ? "Reenviando..." : "Não recebeu o e-mail de confirmação? Reenviar"}
+        </button>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
