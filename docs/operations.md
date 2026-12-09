@@ -49,6 +49,36 @@ npx cf d1 query <DATABASE_ID> --sql "INSERT INTO user_roles (id, user_id, role, 
 - Publicação: `npx cf auth login` e depois `npm run deploy`.
 - Tipos do Worker: `npm run cf-typegen`.
 
+## Deploy contínuo no GitHub Actions
+
+O workflow `.github/workflows/ci.yml` valida todo push e pull request. Em pushes para `main` (branch padrão do repositório), o job `deploy` roda depois do job `validate` e:
+
+1. aplica as migrações pendentes no D1 remoto;
+2. gera o build do Worker;
+3. publica com `cf deploy --prebuilt`.
+
+### Secrets e variáveis do environment `production`
+
+Em **Settings → Environments → production** (ou **Settings → Secrets and variables → Actions**, com o environment selecionado):
+
+- Secret `CLOUDFLARE_API_TOKEN`: token de API com permissões de conta para **Workers Scripts: Edit** e **D1: Edit**. O template **Edit Cloudflare Workers** pode ser usado como base, acrescentando D1.
+- Secret `CLOUDFLARE_ACCOUNT_ID`: ID da conta Cloudflare.
+- Variable `CLOUDFLARE_D1_DATABASE_ID`: ID do banco `website`, retornado por `npx cf d1 create` ou listado por `npx cf d1 list`.
+
+O token não deve ser gravado no repositório. O ID do D1 não é sensível e pode ficar como variable.
+
+### Primeira configuração
+
+```bash
+npx cf auth login
+npx cf d1 create website
+npx cf d1 migrations apply <DATABASE_ID> --remote
+```
+
+Depois de cadastrar os secrets e o ID no environment `production`, faça merge na `main`. O job de deploy aplica as migrações futuras automaticamente.
+
+Se o repositório for renomeado para `master`, atualize o filtro `branches` e a condição `github.ref` no workflow.
+
 ## Validação antes de commit
 
 ```bash
@@ -58,4 +88,4 @@ npm run build
 npm audit
 ```
 
-O GitHub Actions repete lint, verificação de tipos e build em cada push e pull request.
+O GitHub Actions repete lint, verificação de tipos e build em cada push e pull request; o deploy só acontece em pushes para `main`.

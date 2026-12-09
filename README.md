@@ -52,6 +52,8 @@ npm run deploy
 
 `npm run deploy` executa `cf deploy`, que gera o build e publica o Worker. Para validar o empacotamento sem publicar, rode `npx cf deploy --dry-run`.
 
+Com os secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` e a variable `CLOUDFLARE_D1_DATABASE_ID` configurados no environment `production` do GitHub, merges na branch `main` aplicam as migrações e publicam automaticamente pelo GitHub Actions.
+
 ## Ambientes
 
 - Repositório GitHub: `arthurlma/site-ipcc` (privado).
