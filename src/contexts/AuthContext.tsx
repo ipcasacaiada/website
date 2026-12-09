@@ -1,197 +1,108 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { Session, User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import type { AppRole, AuthResult, AuthSession, AuthUser, Profile } from "@/lib/auth-types";
+import {
+  getSession,
+  signIn as signInRequest,
+  signOut as signOutRequest,
+  signUp as signUpRequest,
+} from "@/server/auth";
 
-export type AppRole =
-  | "admin"
-  | "pastor"
-  | "presbitero"
-  | "diacono"
-  | "comunicacao"
-  | "lider_ministerio"
-  | "lider_pg"
-  | "responsavel_missao"
-  | "membro"
-  | "visitante";
+export type { AppRole } from "@/lib/auth-types";
 
-const roleNames: Record<string, AppRole> = {
-  admin: "admin",
-  pastor: "pastor",
-  elder: "presbitero",
-  deacon: "diacono",
-  communication: "comunicacao",
-  ministry_leader: "lider_ministerio",
-  small_group_leader: "lider_pg",
-  mission_leader: "responsavel_missao",
-  member: "membro",
-  visitor: "visitante",
-};
+interface SignUpInput {
+  fullName: string;
+  email: string;
+  password: string;
+}
 
 interface AuthContextValue {
-  user: User | null;
-  session: Session | null;
+  user: AuthUser | null;
+  profile: Profile | null;
   roles: AppRole[];
   loading: boolean;
   isAuthenticated: boolean;
   hasRole: (role: AppRole) => boolean;
+  signIn: (email: string, password: string) => Promise<AuthResult>;
+  signUp: (input: SignUpInput) => Promise<AuthResult>;
   signOut: () => Promise<void>;
-  refreshRoles: () => Promise<void>;
+  refreshSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Não foi possível concluir a operação";
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [user, setUser] = useState<User | null>(null);
-  const [roles, setRoles] = useState<AppRole[]>([]);
+  const [session, setSession] = useState<AuthSession | null>(null);
   const [loading, setLoading] = useState(true);
-  const [authInitialized, setAuthInitialized] = useState(false);
-
-  const fetchRoles = async (userId: string) => {
-    try {
-      const { data: rolesData, error: rolesError } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId)
-        .eq("active", true);
-
-      if (rolesError) {
-        console.error("[Auth] Erro na consulta de user_roles:", rolesError);
-      }
-
-      const { data: profileData, error: profileError } = await supabase
-        .from("profiles")
-        .select("membership_status")
-        .eq("id", userId)
-        .single();
-
-      if (profileError) {
-        console.error("[Auth] Erro na consulta de profile:", profileError);
-      }
-
-      const allRoles = new Set<AppRole>();
-
-      if (rolesData && rolesData.length > 0) {
-        rolesData.forEach((item) => {
-          const roleName = roleNames[item.role];
-          if (roleName) allRoles.add(roleName);
-        });
-      }
-
-      if (profileData?.membership_status === "member") {
-        allRoles.add("membro");
-      } else if (allRoles.size === 0) {
-        allRoles.add("visitante");
-      }
-
-      return Array.from(allRoles);
-    } catch (err) {
-      console.error("[Auth] Erro fatal em fetchRoles:", err);
-      return [];
-    }
-  };
 
   useEffect(() => {
-    let mounted = true;
+    let active = true;
 
-    // Safety timeout to ensure loading always finishes
-    const safetyTimeout = setTimeout(() => {
-      if (mounted && loading) {
-        console.warn("[Auth] Loading safety timeout reached - forcing end of loading");
-        setLoading(false);
-      }
-    }, 10000);
-
-    const initialize = async () => {
-      try {
-        const {
-          data: { session: initialSession },
-        } = await supabase.auth.getSession();
-
-        if (!mounted) return;
-
-        if (initialSession) {
-          setSession(initialSession);
-          setUser(initialSession.user);
-          const userRoles = await fetchRoles(initialSession.user.id);
-          if (mounted) {
-            setRoles(userRoles);
-            setLoading(false);
-          }
-        } else {
-          setLoading(false);
-        }
-        if (mounted) setAuthInitialized(true);
-      } catch (error) {
-        console.error("[Auth] Initialization error:", error);
-        if (mounted) {
-          setLoading(false);
-          setAuthInitialized(true);
-        }
-      }
-
-      // Listener for auth changes - set up after initial check
-      const {
-        data: { subscription },
-      } = supabase.auth.onAuthStateChange(async (event, newSession) => {
-        if (!mounted) return;
-
-        // Skip INITIAL_SESSION as we just handled it in initialize()
-        if (event === "INITIAL_SESSION") return;
-
-        setSession(newSession);
-        setUser(newSession?.user ?? null);
-
-        if (newSession?.user) {
-          setLoading(true);
-          const userRoles = await fetchRoles(newSession.user.id);
-          if (mounted) {
-            setRoles(userRoles);
-            setLoading(false);
-          }
-        } else {
-          setRoles([]);
-          setLoading(false);
-        }
+    getSession()
+      .then((nextSession) => {
+        if (active) setSession(nextSession);
+      })
+      .catch((error) => {
+        console.error("[Auth] Erro ao carregar a sessão:", error);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
 
-      return subscription;
-    };
-
-    const initPromise = initialize();
-
     return () => {
-      mounted = false;
-      clearTimeout(safetyTimeout);
-      initPromise.then((sub) => sub?.unsubscribe());
+      active = false;
     };
   }, []);
 
-  const signOut = async () => {
-    await supabase.auth.signOut();
-    setRoles([]);
-    setSession(null);
-    setUser(null);
-  };
-
-  const refreshRoles = async () => {
-    if (user) {
-      const userRoles = await fetchRoles(user.id);
-      setRoles(userRoles);
+  const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
+    try {
+      const result = await signInRequest({ data: { email, password } });
+      if (result.ok) setSession(result.session);
+      return result;
+    } catch (error) {
+      return { ok: false, error: errorMessage(error) };
     }
-  };
+  }, []);
+
+  const signUp = useCallback(async (input: SignUpInput): Promise<AuthResult> => {
+    try {
+      const result = await signUpRequest({ data: input });
+      if (result.ok) setSession(result.session);
+      return result;
+    } catch (error) {
+      return { ok: false, error: errorMessage(error) };
+    }
+  }, []);
+
+  const signOut = useCallback(async () => {
+    try {
+      await signOutRequest();
+    } finally {
+      setSession(null);
+    }
+  }, []);
+
+  const refreshSession = useCallback(async () => {
+    const nextSession = await getSession();
+    setSession(nextSession);
+  }, []);
 
   return (
     <AuthContext.Provider
       value={{
-        user,
-        session,
-        roles,
+        user: session?.user ?? null,
+        profile: session?.profile ?? null,
+        roles: session?.roles ?? [],
         loading,
-        isAuthenticated: !!session,
-        hasRole: (role) => roles.includes(role),
+        isAuthenticated: session !== null,
+        hasRole: (role) => session?.roles.includes(role) ?? false,
+        signIn,
+        signUp,
         signOut,
-        refreshRoles,
+        refreshSession,
       }}
     >
       {children}

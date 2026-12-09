@@ -48,7 +48,6 @@
         devTools = with pkgs; [
           nodejs_22 # matches the Node version used in CI
           wrangler # deploys the Worker and applies D1 migrations
-          supabase-cli # manages the Supabase project, config and migrations
           python3 # runs the global pre-push hook
         ];
 

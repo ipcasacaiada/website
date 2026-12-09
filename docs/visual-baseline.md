@@ -27,7 +27,7 @@ Foram deliberadamente excluídos:
 - TanStack Start e React;
 - Vite com configuração aberta mantida no repositório;
 - Tailwind CSS 4;
-- Supabase próprio para autenticação, banco e armazenamento.
+- Cloudflare Workers e D1 para autenticação, banco e sessões.
 
 ## Regra para trabalhos futuros
 
@@ -38,5 +38,4 @@ O visual deste frontend é o baseline aprovado. Mudanças funcionais podem subst
 - home conferida em desktop;
 - home e menu conferidos em viewport móvel de 390 × 844;
 - tela de login conferida visualmente;
-- login testado contra o Supabase próprio;
 - build SSR, lint e TypeScript validados localmente.

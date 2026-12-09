@@ -7,24 +7,27 @@ O projeto foi desacoplado integralmente do Lovable. O frontend aprovado foi recu
 ## Camadas
 
 - Site público: rotas e componentes React renderizados pelo TanStack Start, com Vite e suporte a SSR.
-- Área autenticada: sessão do Supabase, painel único e permissões acumulativas por função.
-- Dados: PostgreSQL do Supabase com RLS negando acesso por padrão.
-- Arquivos: Storage privado para dados internos; conteúdo público terá buckets próprios.
-- Operações: funções de servidor e regras do Supabase validarão as operações críticas fora do navegador.
+- Área autenticada: sessão em cookie HttpOnly, tokens armazenados como hash no D1 e permissões acumulativas por função.
+- Dados: Cloudflare D1 (SQLite), com schema versionado em `migrations/`.
+- Arquivos: Cloudflare R2 reservado para uploads futuros; nenhum upload está implementado nesta trilha.
+- Operações: server functions do TanStack Start validam sessão e autorização antes de consultar ou alterar o D1.
 
 ## Segurança
 
 - Perfis pessoais e papéis são tabelas separadas.
-- Toda conta começa como `visitor` por trigger do banco.
-- O navegador nunca recebe chave `service_role`.
-- Políticas iniciais liberam apenas dados públicos e dados do próprio usuário.
+- Toda conta começa como `visitor` no cadastro.
+- Senhas são protegidas com PBKDF2-SHA256 e salt individual.
+- Tokens de sessão são aleatórios; o D1 guarda apenas o hash SHA-256.
+- O cookie de sessão é HttpOnly, SameSite=Lax e Secure em HTTPS.
+- O cliente não acessa o D1 diretamente; todas as operações passam por server functions.
 - Permissões de oficiais e líderes serão acrescentadas por trilha e testadas com usuários reais de cada papel.
-- Dados pastorais e diaconais sensíveis não compartilharão a mesma política de leitura.
+- Dados pastorais e diaconais sensíveis exigirão autorização específica por papel.
 - Dependências transitivas vulneráveis são substituídas por versões corrigidas e o build é validado após a substituição.
 
 ## Escopo dos trabalhos concluídos
 
-- `#0000`: Git, Supabase, schema inicial, segurança-base e documentação operacional.
-- `#0001`: HTML/CSS/componentes visuais recuperados, navegação pública, autenticação conectada ao Supabase próprio e remoção das dependências do Lovable.
+- `#0000`: Git, schema inicial, segurança-base e documentação operacional.
+- `#0001`: HTML/CSS/componentes visuais recuperados, navegação pública, autenticação e remoção das dependências do Lovable.
+- `#0002`: migração do Supabase para Cloudflare Workers e D1, autenticação própria e remoção do SDK Supabase.
 
 Ainda não incluído: dashboard integralmente funcional, CMS, central de solicitações, notificações reais, mensagens em massa e painéis administrativos. Esses itens devem ser trabalhos numerados separados para permitir revisão de segurança e commits pequenos.

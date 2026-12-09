@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +11,13 @@ import { AuthShell } from "./login";
 const schema = z.object({
   fullName: z.string().trim().min(2, "Nome muito curto").max(120),
   email: z.string().trim().email("E-mail inválido").max(255),
-  password: z.string().min(8, "Senha deve ter ao menos 8 caracteres").max(128),
+  password: z
+    .string()
+    .min(8, "Senha deve ter ao menos 8 caracteres")
+    .max(128)
+    .regex(/[a-z]/, "A senha deve conter letras minúsculas")
+    .regex(/[A-Z]/, "A senha deve conter letras maiúsculas")
+    .regex(/[0-9]/, "A senha deve conter números"),
 });
 
 export const Route = createFileRoute("/signup")({
@@ -20,6 +26,7 @@ export const Route = createFileRoute("/signup")({
 
 function SignupPage() {
   const navigate = useNavigate();
+  const { signUp } = useAuth();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,22 +40,10 @@ function SignupPage() {
       return;
     }
     setLoading(true);
-    const redirectUrl = `${window.location.origin}/dashboard`;
-    const { error } = await supabase.auth.signUp({
-      email: parsed.data.email,
-      password: parsed.data.password,
-      options: {
-        emailRedirectTo: redirectUrl,
-        data: { full_name: parsed.data.fullName },
-      },
-    });
+    const result = await signUp(parsed.data);
     setLoading(false);
-    if (error) {
-      toast.error(
-        error.message.includes("already registered")
-          ? "Este e-mail já está cadastrado"
-          : error.message,
-      );
+    if (!result.ok) {
+      toast.error(result.error);
       return;
     }
     toast.success("Conta criada! Bem-vindo à Igreja Presbiteriana de Casa Caiada.");

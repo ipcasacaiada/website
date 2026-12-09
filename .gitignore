@@ -35,8 +35,10 @@ yarn-error.log*
 .env*
 !.env.example
 
-# vercel
-.vercel
+# cloudflare
+/.wrangler
+/.cloudflare
+.dev.vars*
 
 # typescript
 *.tsbuildinfo

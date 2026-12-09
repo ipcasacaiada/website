@@ -11,29 +11,43 @@ Site local: `http://localhost:3000`.
 
 Repositório GitHub: `https://github.com/arthurlma/site-ipcc`.
 
-## Supabase
+## Cloudflare D1
 
-- Organização: `IP Casa Caiada`
-- Projeto: `SITE IPCC`
-- Referência: `lcduqohlroqzukfqwkiv`
-- Região: South America, São Paulo (`sa-east-1`)
-- Migrações: `supabase/migrations/`
-- Configuração de autenticação: `supabase/config.toml`
-- Dados iniciais não sensíveis: `supabase/seed.sql`
+- Banco: `website`, binding `DB` em `cloudflare.config.ts`.
+- Schema: `migrations/0001_initial.sql`.
+- Dados iniciais: `migrations/0002_seed.sql`.
+- Sessões: tabela `sessions`; somente o hash SHA-256 do token é armazenado.
+- Senhas: PBKDF2-SHA256 com salt individual (210.000 iterações).
+- Autenticação: server functions em `src/server/auth.ts`.
 
-### Confirmação de e-mail
-
-A confirmação de e-mail está temporariamente desabilitada no ambiente de desenvolvimento enquanto o provedor SMTP transacional não estiver configurado. Antes da publicação, configure o SMTP, reative `auth.email.enable_confirmations` e valide cadastro, entrega, confirmação e recuperação de senha.
-
-Comandos usuais:
+### Criar o banco e aplicar migrações
 
 ```bash
-npx supabase link --project-ref lcduqohlroqzukfqwkiv
-npx supabase config push
-npx supabase db push --include-seed
+npx cf auth login
+npx cf d1 create website
+npx cf d1 migrations apply <DATABASE_ID> --local
+npx cf d1 migrations apply <DATABASE_ID> --remote
 ```
 
-As variáveis públicas do Vite ficam em `.env.local`, que é ignorado pelo Git, e usam o prefixo `VITE_`. Chaves secretas e `service_role` nunca devem usar esse prefixo nem ser disponibilizadas ao frontend.
+O `--local` usa o estado local em `.cloudflare/state`; `--remote` altera o banco de produção. Guarde o ID retornado por `cf d1 create` ou consulte com `npx cf d1 list`.
+
+### Promover um usuário
+
+Novas contas entram como `visitor`. Para conceder um papel, insira o registro em `user_roles` pelo D1:
+
+```bash
+npx cf d1 query <DATABASE_ID> --sql "INSERT INTO user_roles (id, user_id, role, active) SELECT lower(hex(randomblob(16))), id, 'admin', 1 FROM users WHERE email = 'email@exemplo.com';"
+```
+
+## Cloudflare Workers
+
+- Configuração do Worker: `cloudflare.config.ts`.
+- Adaptação do build: `@cloudflare/vite-plugin` em `vite.config.ts`.
+- Entrypoint do servidor: `@tanstack/react-start/server-entry`.
+- Preview local do Worker: `npm run build && npm run preview`.
+- Validação do bundle sem publicar: `npm run build && npx cf deploy --dry-run --prebuilt`.
+- Publicação: `npx cf auth login` e depois `npm run deploy`.
+- Tipos do Worker: `npm run cf-typegen`.
 
 ## Validação antes de commit
 

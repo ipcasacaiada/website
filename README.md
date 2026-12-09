@@ -8,30 +8,57 @@ O frontend preserva o HTML, o CSS, os componentes e a identidade visual aprovado
 
 - TanStack Start, React, TypeScript e Vite
 - Tailwind CSS 4
-- Supabase próprio para PostgreSQL, autenticação, armazenamento e RLS
-- Implantação recomendada inicialmente na Vercel
+- Cloudflare Workers com D1 para banco e sessões
+- Autenticação própria por e-mail e senha (PBKDF2 + cookie HttpOnly)
+- Implantação no Cloudflare Workers
 
 ## Desenvolvimento local
 
-1. Copie `.env.example` para `.env.local`.
-2. Preencha a URL e a chave publicável do seu projeto Supabase.
-3. Execute a migração `supabase/migrations/0000_initial_foundation.sql`.
-4. Instale e inicie:
+1. Instale as dependências:
 
 ```bash
 npm install
+```
+
+2. Crie o banco D1 (uma vez) e guarde o ID retornado:
+
+```bash
+npx cf d1 create website
+```
+
+3. Aplique as migrações no D1 local:
+
+```bash
+npx cf d1 migrations apply <DATABASE_ID> --local
+```
+
+4. Inicie o servidor:
+
+```bash
 npm run dev
 ```
 
 Com o servidor iniciado, acesse [http://localhost:3000](http://localhost:3000).
 
+## Implantação no Cloudflare Workers
+
+O build é empacotado para o runtime do Cloudflare Workers pelo `@cloudflare/vite-plugin`, configurado em `vite.config.ts` e `cloudflare.config.ts`.
+
+```bash
+npx cf auth login # apenas uma vez
+npx cf d1 migrations apply <DATABASE_ID> --remote
+npm run deploy
+```
+
+`npm run deploy` executa `cf deploy`, que gera o build e publica o Worker. Para validar o empacotamento sem publicar, rode `npx cf deploy --dry-run`.
+
 ## Ambientes
 
 - Repositório GitHub: `arthurlma/site-ipcc` (privado).
-- Supabase cloud: projeto `SITE IPCC`, região São Paulo, referência `lcduqohlroqzukfqwkiv`.
-- Ambiente local do app: `.env.local`, ignorado pelo Git.
-- Schema e configurações de autenticação: versionados na pasta `supabase/`.
-- Senha do banco: armazenada no Chaves do macOS, nunca no repositório.
+- Banco: Cloudflare D1 `website`, binding `DB`.
+- Schema e dados iniciais: `migrations/`.
+- Sessões e credenciais: D1; senhas protegidas com PBKDF2-SHA256.
+- Autenticação de deploy: `npx cf auth login`.
 
 ## Organização dos trabalhos
 

@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { IPCCCrest } from "@/components/IPCCCrest";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
+  const { signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -31,14 +32,10 @@ function LoginPage() {
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword(parsed.data);
+    const result = await signIn(parsed.data.email, parsed.data.password);
     setLoading(false);
-    if (error) {
-      toast.error(
-        error.message === "Invalid login credentials"
-          ? "E-mail ou senha incorretos"
-          : error.message,
-      );
+    if (!result.ok) {
+      toast.error(result.error);
       return;
     }
     toast.success("Bem-vindo de volta!");
