@@ -3,7 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DevotionalDashboardLink } from "@/features/devotionals/editor-page";
-import { BookOpen, Calendar, CalendarClock, Users2 } from "lucide-react";
+import { BookOpen, Calendar, CalendarClock, ClipboardCheck, Users2 } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/pastoral")({
   component: PastoralPage,
@@ -26,6 +26,21 @@ function PastoralPage() {
         <DevotionalDashboardLink />
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <Link to="/dashboard/recadastros" className="block">
+            <Card className="h-full border-border/50 hover:border-accent/40 transition-all cursor-pointer">
+              <CardHeader>
+                <ClipboardCheck className="h-8 w-8 text-accent mb-2" />
+                <CardTitle>Declarações enviadas</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Revise recadastros adultos, confirme identidade e efetive atualizações na ficha
+                  institucional.
+                </p>
+              </CardContent>
+            </Card>
+          </Link>
+
           <Link to="/dashboard/gabinete" search={{ aba: "pastor" }} className="block">
             <Card className="h-full border-border/50 hover:border-accent/40 transition-all cursor-pointer">
               <CardHeader>
