@@ -12,6 +12,7 @@ export default {
     entrypoint: "@tanstack/react-start/server-entry",
     env: {
       DB: bindings.d1({ name: "website" }),
+      BULLETINS_BUCKET: bindings.r2({ name: "ipcc-bulletins-private" }),
       EDITORIAL_MFA_ENCRYPTION_KEY: bindings.secret(),
       RESEND_API_KEY: bindings.secret(),
       EMAIL_FROM: bindings.text(EMAIL_FROM),

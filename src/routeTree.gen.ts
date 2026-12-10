@@ -18,10 +18,12 @@ import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AgendaIndexRouteImport } from './routes/agenda/index'
 import { Route as BoletinsIndexRouteImport } from './routes/boletins/index'
+import { Route as CmsFilesSplatRouteImport } from './routes/cms-files/$'
 import { Route as CongregacoesIndexRouteImport } from './routes/congregacoes/index'
 import { Route as ContatoIndexRouteImport } from './routes/contato/index'
 import { Route as DashboardAdminRouteImport } from './routes/dashboard/admin'
 import { Route as DashboardAvisosRouteImport } from './routes/dashboard/avisos'
+import { Route as DashboardBoletinsRouteImport } from './routes/dashboard/boletins'
 import { Route as DashboardComunicacaoRouteImport } from './routes/dashboard/comunicacao'
 import { Route as DashboardDiaconiaRouteImport } from './routes/dashboard/diaconia'
 import { Route as DashboardMeusDadosRouteImport } from './routes/dashboard/meus-dados'
@@ -42,11 +44,17 @@ import { Route as MissoesIdRouteImport } from './routes/missoes/$id'
 import { Route as NossaIgrejaIndexRouteImport } from './routes/nossa-igreja/index'
 import { Route as PequenosGruposIndexRouteImport } from './routes/pequenos-grupos/index'
 import { Route as ServicosMembrosIndexRouteImport } from './routes/servicos-membros/index'
+import { Route as ApiBoletinsIndexRouteImport } from './routes/api/boletins/index'
+import { Route as ApiBoletinsSplatRouteImport } from './routes/api/boletins/$'
+import { Route as ApiBoletinsAccessRouteImport } from './routes/api/boletins/access'
 import { Route as DashboardAvisosIdRouteImport } from './routes/dashboard/avisos.$id'
 import { Route as DashboardMinhasSolicitacoesIdRouteImport } from './routes/dashboard/minhas-solicitacoes.$id'
 import { Route as DashboardSolicitacaoIdRouteImport } from './routes/dashboard/solicitacao.$id'
 import { Route as DashboardSolicitacoesIdRouteImport } from './routes/dashboard/solicitacoes.$id'
 import { Route as DashboardSolicitacoesNovaRouteImport } from './routes/dashboard/solicitacoes/nova'
+import { Route as ApiBoletinsEditorIndexRouteImport } from './routes/api/boletins/editor/index'
+import { Route as ApiBoletinsEditorIdFileIdRouteImport } from './routes/api/boletins/editor/$id.$fileId'
+import { Route as CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRouteImport } from './routes/cms-files/$itemId.$attachmentId.published.$revision.$disposition'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -93,6 +101,11 @@ const BoletinsIndexRoute = BoletinsIndexRouteImport.update({
   path: '/boletins/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CmsFilesSplatRoute = CmsFilesSplatRouteImport.update({
+  id: '/cms-files/$',
+  path: '/cms-files/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CongregacoesIndexRoute = CongregacoesIndexRouteImport.update({
   id: '/congregacoes/',
   path: '/congregacoes/',
@@ -111,6 +124,11 @@ const DashboardAdminRoute = DashboardAdminRouteImport.update({
 const DashboardAvisosRoute = DashboardAvisosRouteImport.update({
   id: '/avisos',
   path: '/avisos',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardBoletinsRoute = DashboardBoletinsRouteImport.update({
+  id: '/boletins',
+  path: '/boletins',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardComunicacaoRoute = DashboardComunicacaoRouteImport.update({
@@ -214,6 +232,21 @@ const ServicosMembrosIndexRoute = ServicosMembrosIndexRouteImport.update({
   path: '/servicos-membros/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBoletinsIndexRoute = ApiBoletinsIndexRouteImport.update({
+  id: '/api/boletins/',
+  path: '/api/boletins/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBoletinsSplatRoute = ApiBoletinsSplatRouteImport.update({
+  id: '/api/boletins/$',
+  path: '/api/boletins/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBoletinsAccessRoute = ApiBoletinsAccessRouteImport.update({
+  id: '/api/boletins/access',
+  path: '/api/boletins/access',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardAvisosIdRoute = DashboardAvisosIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -241,6 +274,23 @@ const DashboardSolicitacoesNovaRoute =
     path: '/nova',
     getParentRoute: () => DashboardSolicitacoesRoute,
   } as any)
+const ApiBoletinsEditorIndexRoute = ApiBoletinsEditorIndexRouteImport.update({
+  id: '/api/boletins/editor/',
+  path: '/api/boletins/editor/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBoletinsEditorIdFileIdRoute =
+  ApiBoletinsEditorIdFileIdRouteImport.update({
+    id: '/api/boletins/editor/$id/$fileId',
+    path: '/api/boletins/editor/$id/$fileId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute =
+  CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRouteImport.update({
+    id: '/cms-files/$itemId/$attachmentId/published/$revision/$disposition',
+    path: '/cms-files/$itemId/$attachmentId/published/$revision/$disposition',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -250,8 +300,10 @@ export interface FileRoutesByFullPath {
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/signup': typeof SignupRoute
+  '/cms-files/$': typeof CmsFilesSplatRoute
   '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/avisos': typeof DashboardAvisosRouteWithChildren
+  '/dashboard/boletins': typeof DashboardBoletinsRoute
   '/dashboard/comunicacao': typeof DashboardComunicacaoRoute
   '/dashboard/diaconia': typeof DashboardDiaconiaRoute
   '/dashboard/meus-dados': typeof DashboardMeusDadosRoute
@@ -276,11 +328,17 @@ export interface FileRoutesByFullPath {
   '/nossa-igreja/': typeof NossaIgrejaIndexRoute
   '/pequenos-grupos/': typeof PequenosGruposIndexRoute
   '/servicos-membros/': typeof ServicosMembrosIndexRoute
+  '/api/boletins/$': typeof ApiBoletinsSplatRoute
+  '/api/boletins/access': typeof ApiBoletinsAccessRoute
   '/dashboard/avisos/$id': typeof DashboardAvisosIdRoute
   '/dashboard/minhas-solicitacoes/$id': typeof DashboardMinhasSolicitacoesIdRoute
   '/dashboard/solicitacao/$id': typeof DashboardSolicitacaoIdRoute
   '/dashboard/solicitacoes/$id': typeof DashboardSolicitacoesIdRoute
   '/dashboard/solicitacoes/nova': typeof DashboardSolicitacoesNovaRoute
+  '/api/boletins/': typeof ApiBoletinsIndexRoute
+  '/api/boletins/editor/': typeof ApiBoletinsEditorIndexRoute
+  '/api/boletins/editor/$id/$fileId': typeof ApiBoletinsEditorIdFileIdRoute
+  '/cms-files/$itemId/$attachmentId/published/$revision/$disposition': typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -290,8 +348,10 @@ export interface FileRoutesByTo {
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/signup': typeof SignupRoute
+  '/cms-files/$': typeof CmsFilesSplatRoute
   '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/avisos': typeof DashboardAvisosRouteWithChildren
+  '/dashboard/boletins': typeof DashboardBoletinsRoute
   '/dashboard/comunicacao': typeof DashboardComunicacaoRoute
   '/dashboard/diaconia': typeof DashboardDiaconiaRoute
   '/dashboard/meus-dados': typeof DashboardMeusDadosRoute
@@ -316,11 +376,17 @@ export interface FileRoutesByTo {
   '/nossa-igreja': typeof NossaIgrejaIndexRoute
   '/pequenos-grupos': typeof PequenosGruposIndexRoute
   '/servicos-membros': typeof ServicosMembrosIndexRoute
+  '/api/boletins/$': typeof ApiBoletinsSplatRoute
+  '/api/boletins/access': typeof ApiBoletinsAccessRoute
   '/dashboard/avisos/$id': typeof DashboardAvisosIdRoute
   '/dashboard/minhas-solicitacoes/$id': typeof DashboardMinhasSolicitacoesIdRoute
   '/dashboard/solicitacao/$id': typeof DashboardSolicitacaoIdRoute
   '/dashboard/solicitacoes/$id': typeof DashboardSolicitacoesIdRoute
   '/dashboard/solicitacoes/nova': typeof DashboardSolicitacoesNovaRoute
+  '/api/boletins': typeof ApiBoletinsIndexRoute
+  '/api/boletins/editor': typeof ApiBoletinsEditorIndexRoute
+  '/api/boletins/editor/$id/$fileId': typeof ApiBoletinsEditorIdFileIdRoute
+  '/cms-files/$itemId/$attachmentId/published/$revision/$disposition': typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -331,8 +397,10 @@ export interface FileRoutesById {
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/signup': typeof SignupRoute
+  '/cms-files/$': typeof CmsFilesSplatRoute
   '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/avisos': typeof DashboardAvisosRouteWithChildren
+  '/dashboard/boletins': typeof DashboardBoletinsRoute
   '/dashboard/comunicacao': typeof DashboardComunicacaoRoute
   '/dashboard/diaconia': typeof DashboardDiaconiaRoute
   '/dashboard/meus-dados': typeof DashboardMeusDadosRoute
@@ -357,11 +425,17 @@ export interface FileRoutesById {
   '/nossa-igreja/': typeof NossaIgrejaIndexRoute
   '/pequenos-grupos/': typeof PequenosGruposIndexRoute
   '/servicos-membros/': typeof ServicosMembrosIndexRoute
+  '/api/boletins/$': typeof ApiBoletinsSplatRoute
+  '/api/boletins/access': typeof ApiBoletinsAccessRoute
   '/dashboard/avisos/$id': typeof DashboardAvisosIdRoute
   '/dashboard/minhas-solicitacoes/$id': typeof DashboardMinhasSolicitacoesIdRoute
   '/dashboard/solicitacao/$id': typeof DashboardSolicitacaoIdRoute
   '/dashboard/solicitacoes/$id': typeof DashboardSolicitacoesIdRoute
   '/dashboard/solicitacoes/nova': typeof DashboardSolicitacoesNovaRoute
+  '/api/boletins/': typeof ApiBoletinsIndexRoute
+  '/api/boletins/editor/': typeof ApiBoletinsEditorIndexRoute
+  '/api/boletins/editor/$id/$fileId': typeof ApiBoletinsEditorIdFileIdRoute
+  '/cms-files/$itemId/$attachmentId/published/$revision/$disposition': typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -373,8 +447,10 @@ export interface FileRouteTypes {
     | '/recuperar-senha'
     | '/redefinir-senha'
     | '/signup'
+    | '/cms-files/$'
     | '/dashboard/admin'
     | '/dashboard/avisos'
+    | '/dashboard/boletins'
     | '/dashboard/comunicacao'
     | '/dashboard/diaconia'
     | '/dashboard/meus-dados'
@@ -399,11 +475,17 @@ export interface FileRouteTypes {
     | '/nossa-igreja/'
     | '/pequenos-grupos/'
     | '/servicos-membros/'
+    | '/api/boletins/$'
+    | '/api/boletins/access'
     | '/dashboard/avisos/$id'
     | '/dashboard/minhas-solicitacoes/$id'
     | '/dashboard/solicitacao/$id'
     | '/dashboard/solicitacoes/$id'
     | '/dashboard/solicitacoes/nova'
+    | '/api/boletins/'
+    | '/api/boletins/editor/'
+    | '/api/boletins/editor/$id/$fileId'
+    | '/cms-files/$itemId/$attachmentId/published/$revision/$disposition'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -413,8 +495,10 @@ export interface FileRouteTypes {
     | '/recuperar-senha'
     | '/redefinir-senha'
     | '/signup'
+    | '/cms-files/$'
     | '/dashboard/admin'
     | '/dashboard/avisos'
+    | '/dashboard/boletins'
     | '/dashboard/comunicacao'
     | '/dashboard/diaconia'
     | '/dashboard/meus-dados'
@@ -439,11 +523,17 @@ export interface FileRouteTypes {
     | '/nossa-igreja'
     | '/pequenos-grupos'
     | '/servicos-membros'
+    | '/api/boletins/$'
+    | '/api/boletins/access'
     | '/dashboard/avisos/$id'
     | '/dashboard/minhas-solicitacoes/$id'
     | '/dashboard/solicitacao/$id'
     | '/dashboard/solicitacoes/$id'
     | '/dashboard/solicitacoes/nova'
+    | '/api/boletins'
+    | '/api/boletins/editor'
+    | '/api/boletins/editor/$id/$fileId'
+    | '/cms-files/$itemId/$attachmentId/published/$revision/$disposition'
   id:
     | '__root__'
     | '/'
@@ -453,8 +543,10 @@ export interface FileRouteTypes {
     | '/recuperar-senha'
     | '/redefinir-senha'
     | '/signup'
+    | '/cms-files/$'
     | '/dashboard/admin'
     | '/dashboard/avisos'
+    | '/dashboard/boletins'
     | '/dashboard/comunicacao'
     | '/dashboard/diaconia'
     | '/dashboard/meus-dados'
@@ -479,11 +571,17 @@ export interface FileRouteTypes {
     | '/nossa-igreja/'
     | '/pequenos-grupos/'
     | '/servicos-membros/'
+    | '/api/boletins/$'
+    | '/api/boletins/access'
     | '/dashboard/avisos/$id'
     | '/dashboard/minhas-solicitacoes/$id'
     | '/dashboard/solicitacao/$id'
     | '/dashboard/solicitacoes/$id'
     | '/dashboard/solicitacoes/nova'
+    | '/api/boletins/'
+    | '/api/boletins/editor/'
+    | '/api/boletins/editor/$id/$fileId'
+    | '/cms-files/$itemId/$attachmentId/published/$revision/$disposition'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -494,6 +592,7 @@ export interface RootRouteChildren {
   RecuperarSenhaRoute: typeof RecuperarSenhaRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   SignupRoute: typeof SignupRoute
+  CmsFilesSplatRoute: typeof CmsFilesSplatRoute
   MissoesIdRoute: typeof MissoesIdRoute
   AgendaIndexRoute: typeof AgendaIndexRoute
   BoletinsIndexRoute: typeof BoletinsIndexRoute
@@ -508,6 +607,12 @@ export interface RootRouteChildren {
   NossaIgrejaIndexRoute: typeof NossaIgrejaIndexRoute
   PequenosGruposIndexRoute: typeof PequenosGruposIndexRoute
   ServicosMembrosIndexRoute: typeof ServicosMembrosIndexRoute
+  ApiBoletinsSplatRoute: typeof ApiBoletinsSplatRoute
+  ApiBoletinsAccessRoute: typeof ApiBoletinsAccessRoute
+  ApiBoletinsIndexRoute: typeof ApiBoletinsIndexRoute
+  ApiBoletinsEditorIndexRoute: typeof ApiBoletinsEditorIndexRoute
+  ApiBoletinsEditorIdFileIdRoute: typeof ApiBoletinsEditorIdFileIdRoute
+  CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute: typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -575,6 +680,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BoletinsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cms-files/$': {
+      id: '/cms-files/$'
+      path: '/cms-files/$'
+      fullPath: '/cms-files/$'
+      preLoaderRoute: typeof CmsFilesSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/congregacoes/': {
       id: '/congregacoes/'
       path: '/congregacoes'
@@ -601,6 +713,13 @@ declare module '@tanstack/react-router' {
       path: '/avisos'
       fullPath: '/dashboard/avisos'
       preLoaderRoute: typeof DashboardAvisosRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/boletins': {
+      id: '/dashboard/boletins'
+      path: '/boletins'
+      fullPath: '/dashboard/boletins'
+      preLoaderRoute: typeof DashboardBoletinsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/comunicacao': {
@@ -743,6 +862,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicosMembrosIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/boletins/': {
+      id: '/api/boletins/'
+      path: '/api/boletins'
+      fullPath: '/api/boletins/'
+      preLoaderRoute: typeof ApiBoletinsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/boletins/$': {
+      id: '/api/boletins/$'
+      path: '/api/boletins/$'
+      fullPath: '/api/boletins/$'
+      preLoaderRoute: typeof ApiBoletinsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/boletins/access': {
+      id: '/api/boletins/access'
+      path: '/api/boletins/access'
+      fullPath: '/api/boletins/access'
+      preLoaderRoute: typeof ApiBoletinsAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/avisos/$id': {
       id: '/dashboard/avisos/$id'
       path: '/$id'
@@ -777,6 +917,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/solicitacoes/nova'
       preLoaderRoute: typeof DashboardSolicitacoesNovaRouteImport
       parentRoute: typeof DashboardSolicitacoesRoute
+    }
+    '/api/boletins/editor/': {
+      id: '/api/boletins/editor/'
+      path: '/api/boletins/editor'
+      fullPath: '/api/boletins/editor/'
+      preLoaderRoute: typeof ApiBoletinsEditorIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/boletins/editor/$id/$fileId': {
+      id: '/api/boletins/editor/$id/$fileId'
+      path: '/api/boletins/editor/$id/$fileId'
+      fullPath: '/api/boletins/editor/$id/$fileId'
+      preLoaderRoute: typeof ApiBoletinsEditorIdFileIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cms-files/$itemId/$attachmentId/published/$revision/$disposition': {
+      id: '/cms-files/$itemId/$attachmentId/published/$revision/$disposition'
+      path: '/cms-files/$itemId/$attachmentId/published/$revision/$disposition'
+      fullPath: '/cms-files/$itemId/$attachmentId/published/$revision/$disposition'
+      preLoaderRoute: typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -825,6 +986,7 @@ const DashboardSolicitacoesRouteWithChildren =
 interface DashboardRouteChildren {
   DashboardAdminRoute: typeof DashboardAdminRoute
   DashboardAvisosRoute: typeof DashboardAvisosRouteWithChildren
+  DashboardBoletinsRoute: typeof DashboardBoletinsRoute
   DashboardComunicacaoRoute: typeof DashboardComunicacaoRoute
   DashboardDiaconiaRoute: typeof DashboardDiaconiaRoute
   DashboardMeusDadosRoute: typeof DashboardMeusDadosRoute
@@ -841,6 +1003,7 @@ interface DashboardRouteChildren {
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardAdminRoute: DashboardAdminRoute,
   DashboardAvisosRoute: DashboardAvisosRouteWithChildren,
+  DashboardBoletinsRoute: DashboardBoletinsRoute,
   DashboardComunicacaoRoute: DashboardComunicacaoRoute,
   DashboardDiaconiaRoute: DashboardDiaconiaRoute,
   DashboardMeusDadosRoute: DashboardMeusDadosRoute,
@@ -867,6 +1030,7 @@ const rootRouteChildren: RootRouteChildren = {
   RecuperarSenhaRoute: RecuperarSenhaRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   SignupRoute: SignupRoute,
+  CmsFilesSplatRoute: CmsFilesSplatRoute,
   MissoesIdRoute: MissoesIdRoute,
   AgendaIndexRoute: AgendaIndexRoute,
   BoletinsIndexRoute: BoletinsIndexRoute,
@@ -881,6 +1045,13 @@ const rootRouteChildren: RootRouteChildren = {
   NossaIgrejaIndexRoute: NossaIgrejaIndexRoute,
   PequenosGruposIndexRoute: PequenosGruposIndexRoute,
   ServicosMembrosIndexRoute: ServicosMembrosIndexRoute,
+  ApiBoletinsSplatRoute: ApiBoletinsSplatRoute,
+  ApiBoletinsAccessRoute: ApiBoletinsAccessRoute,
+  ApiBoletinsIndexRoute: ApiBoletinsIndexRoute,
+  ApiBoletinsEditorIndexRoute: ApiBoletinsEditorIndexRoute,
+  ApiBoletinsEditorIdFileIdRoute: ApiBoletinsEditorIdFileIdRoute,
+  CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute:
+    CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
