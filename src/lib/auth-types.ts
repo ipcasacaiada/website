@@ -4,6 +4,7 @@ export type AppRole =
   | "presbitero"
   | "diacono"
   | "comunicacao"
+  | "secretaria"
   | "lider_ministerio"
   | "lider_pg"
   | "responsavel_missao"
