@@ -4,36 +4,119 @@
 
 ```bash
 npm install
+cp .dev.vars.example .dev.vars
 npm run dev
 ```
 
-Site local: `http://localhost:3000`.
+Site local: `http://localhost:3000`. O arquivo `.dev.vars` contém os secrets locais e é ignorado pelo Git.
 
 Repositório GitHub: `https://github.com/arthurlma/site-ipcc`.
 
-## Supabase
+## Cloudflare D1
 
-- Organização: `IP Casa Caiada`
-- Projeto: `SITE IPCC`
-- Referência: `lcduqohlroqzukfqwkiv`
-- Região: South America, São Paulo (`sa-east-1`)
-- Migrações: `supabase/migrations/`
-- Configuração de autenticação: `supabase/config.toml`
-- Dados iniciais não sensíveis: `supabase/seed.sql`
+- Banco: `website`, binding `DB` em `cloudflare.config.ts`.
+- Schema: `migrations/0001_initial.sql`.
+- Dados iniciais: `migrations/0002_seed.sql`.
+- Confirmação de e-mail e recuperação de senha: `migrations/0003_auth_email.sql`.
+- Sessões: tabela `sessions`; somente o hash SHA-256 do token é armazenado.
+- Tokens de e-mail: tabela `auth_tokens`; também armazenados apenas como hash, com uso único e expiração.
+- Senhas: PBKDF2-SHA256 com salt individual (210.000 iterações).
+- Autenticação: server functions em `src/server/auth.ts`.
 
-### Confirmação de e-mail
-
-A confirmação de e-mail está temporariamente desabilitada no ambiente de desenvolvimento enquanto o provedor SMTP transacional não estiver configurado. Antes da publicação, configure o SMTP, reative `auth.email.enable_confirmations` e valide cadastro, entrega, confirmação e recuperação de senha.
-
-Comandos usuais:
+### Criar o banco e aplicar migrações
 
 ```bash
-npx supabase link --project-ref lcduqohlroqzukfqwkiv
-npx supabase config push
-npx supabase db push --include-seed
+npx cf auth login
+npx cf d1 create website
+npx cf d1 migrations apply <DATABASE_ID> --local
+npx cf d1 migrations apply <DATABASE_ID> --remote
 ```
 
-As variáveis públicas do Vite ficam em `.env.local`, que é ignorado pelo Git, e usam o prefixo `VITE_`. Chaves secretas e `service_role` nunca devem usar esse prefixo nem ser disponibilizadas ao frontend.
+O `--local` usa o estado local em `.cloudflare/state`; `--remote` altera o banco de produção. Guarde o ID retornado por `cf d1 create` ou consulte com `npx cf d1 list`.
+
+O `vite dev` não aplica migrações automaticamente: rode `--local` de novo após criar o banco ou adicionar migrações. Em produção, o GitHub Actions aplica as migrações pendentes antes de cada deploy na `main`; o `--remote` manual serve para a primeira configuração e para deploys manuais.
+
+### Promover um usuário
+
+Novas contas entram como `visitor`. Para conceder um papel, insira o registro em `user_roles` pelo D1:
+
+```bash
+npx cf d1 query <DATABASE_ID> --sql "INSERT INTO user_roles (id, user_id, role, active) SELECT lower(hex(randomblob(16))), id, 'admin', 1 FROM users WHERE email = 'email@exemplo.com';"
+```
+
+## Resend
+
+O envio de e-mails usa a API HTTP do Resend, sem SDK. A API key fica como secret do Worker (`RESEND_API_KEY`) e o remetente fica versionado em `cloudflare.config.ts` (`EMAIL_FROM`).
+
+- Crie uma API key em [resend.com/api-keys](https://resend.com/api-keys).
+- Verifique um domínio em [resend.com/domains](https://resend.com/domains) e use um endereço desse domínio em `EMAIL_FROM`.
+- Para testes locais, `onboarding@resend.dev` só entrega para o e-mail da própria conta Resend.
+- O plano gratuito permite 100 e-mails por dia e 3.000 por mês; os fluxos têm intervalo mínimo de 60 segundos por conta.
+
+### Configuração local
+
+```bash
+cp .dev.vars.example .dev.vars
+```
+
+```dotenv
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxx
+# Opcional: sobrescreve o remetente definido em cloudflare.config.ts.
+# EMAIL_FROM="IP Casa Caiada <nao-responda@seudominio.com>"
+```
+
+O `vite dev` carrega esses valores no binding `env` do Worker.
+
+### Configuração no Worker (produção)
+
+No dashboard da Cloudflare, em **Workers & Pages → ipcasacaiada → Settings → Variables and Secrets**, adicione apenas:
+
+- Secret `RESEND_API_KEY` com a API key do Resend.
+
+O remetente `EMAIL_FROM` fica versionado em `cloudflare.config.ts`, com o valor `IP Casa Caiada <nao-responda@mail.ipcasacaiada.org.br>`. A API key fica somente na Cloudflare, não no GitHub. O deploy preserva secrets existentes no Worker quando eles não são enviados por um arquivo de secrets.
+
+## Cloudflare Workers
+
+- Configuração do Worker: `cloudflare.config.ts`.
+- Adaptação do build: `@cloudflare/vite-plugin` em `vite.config.ts`.
+- Entrypoint do servidor: `@tanstack/react-start/server-entry`.
+- Preview local do Worker: `npm run build && npm run preview`.
+- Validação do bundle sem publicar: `npm run build && npx cf deploy --dry-run --prebuilt`.
+- Publicação: `npx cf auth login` e depois `npm run deploy`.
+- Tipos do Worker: `npm run cf-typegen`.
+
+## Deploy contínuo no GitHub Actions
+
+O workflow `.github/workflows/ci.yml` valida todo push e pull request. Em pushes para `main` (branch padrão do repositório), o job `deploy` roda depois do job `validate` e:
+
+1. aplica as migrações pendentes no D1 remoto;
+2. gera o build do Worker;
+3. publica com `cf deploy --prebuilt`.
+
+Os secrets do Resend não passam pelo GitHub Actions: eles já estão configurados no Worker e são preservados no deploy.
+
+### Secrets e variáveis do environment `production`
+
+Em **Settings → Environments → production** (ou **Settings → Secrets and variables → Actions**, com o environment selecionado):
+
+- Secret `CLOUDFLARE_API_TOKEN`: token de API com permissões de conta para **Workers Scripts: Edit** e **D1: Edit**. O template **Edit Cloudflare Workers** pode ser usado como base, acrescentando D1.
+- Secret `CLOUDFLARE_ACCOUNT_ID`: ID da conta Cloudflare.
+- Variable `CLOUDFLARE_D1_DATABASE_ID`: ID do banco `website`, retornado por `npx cf d1 create` ou listado por `npx cf d1 list`.
+
+O token não deve ser gravado no repositório. O ID do D1 não é sensível e pode ficar como variable. `RESEND_API_KEY` fica no Worker, configurada pelo dashboard; `EMAIL_FROM` fica em `cloudflare.config.ts`.
+
+### Primeira configuração
+
+```bash
+npx cf auth login
+npx cf d1 create website
+npx cf d1 migrations apply <DATABASE_ID> --remote
+npm run deploy
+```
+
+Antes do primeiro deploy, cadastre `RESEND_API_KEY` no dashboard do Worker. O `EMAIL_FROM` já está versionado em `cloudflare.config.ts`. Depois, cadastre os secrets e a variable do GitHub no environment `production` e faça merge na `main`. O job de deploy aplica as migrações futuras automaticamente.
+
+Se o repositório for renomeado para `master`, atualize o filtro `branches` e a condição `github.ref` no workflow.
 
 ## Validação antes de commit
 
@@ -44,4 +127,4 @@ npm run build
 npm audit
 ```
 
-O GitHub Actions repete lint, verificação de tipos e build em cada push e pull request.
+O GitHub Actions repete lint, verificação de tipos e build em cada push e pull request; o deploy só acontece em pushes para `main`.

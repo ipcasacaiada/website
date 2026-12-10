@@ -1,0 +1,7 @@
+# Copie para .dev.vars e preencha com credenciais locais.
+# Crie uma API key em https://resend.com/api-keys.
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxx
+
+# O remetente fica em cloudflare.config.ts.
+# Para sobrescrever apenas no ambiente local, descomente:
+# EMAIL_FROM="IP Casa Caiada <nao-responda@seudominio.com>"

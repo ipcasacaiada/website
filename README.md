@@ -8,30 +8,74 @@ O frontend preserva o HTML, o CSS, os componentes e a identidade visual aprovado
 
 - TanStack Start, React, TypeScript e Vite
 - Tailwind CSS 4
-- Supabase próprio para PostgreSQL, autenticação, armazenamento e RLS
-- Implantação recomendada inicialmente na Vercel
+- Cloudflare Workers com D1 para banco e sessões
+- Autenticação própria por e-mail e senha (PBKDF2 + cookie HttpOnly)
+- Resend para confirmação de e-mail e recuperação de senha
+- Implantação no Cloudflare Workers
 
 ## Desenvolvimento local
 
-1. Copie `.env.example` para `.env.local`.
-2. Preencha a URL e a chave publicável do seu projeto Supabase.
-3. Execute a migração `supabase/migrations/0000_initial_foundation.sql`.
-4. Instale e inicie:
+1. Instale as dependências:
 
 ```bash
 npm install
+```
+
+2. Configure os secrets locais:
+
+```bash
+cp .dev.vars.example .dev.vars
+```
+
+Preencha `RESEND_API_KEY` com uma chave do [Resend](https://resend.com/api-keys). O remetente `EMAIL_FROM` está definido em `cloudflare.config.ts`; para testes locais, o Resend permite usar `onboarding@resend.dev` apenas para o e-mail da própria conta, sobrescrevendo `EMAIL_FROM` no `.dev.vars`.
+
+3. Crie o banco D1 (uma vez) e guarde o ID retornado:
+
+```bash
+npx cf auth login
+npx cf d1 create website
+```
+
+4. Aplique as migrações no D1 local:
+
+```bash
+npx cf d1 migrations apply <DATABASE_ID> --local
+```
+
+O `vite dev` não aplica migrações automaticamente. O D1 local é um estado separado em `.cloudflare/state`; rode `--local` de novo sempre que novas migrações forem adicionadas.
+
+5. Inicie o servidor:
+
+```bash
 npm run dev
 ```
 
 Com o servidor iniciado, acesse [http://localhost:3000](http://localhost:3000).
 
+## Implantação no Cloudflare Workers
+
+O build é empacotado para o runtime do Cloudflare Workers pelo `@cloudflare/vite-plugin`, configurado em `vite.config.ts` e `cloudflare.config.ts`.
+
+```bash
+npx cf auth login # apenas uma vez
+npx cf d1 migrations apply <DATABASE_ID> --remote
+npm run deploy
+```
+
+Antes do primeiro deploy, configure `RESEND_API_KEY` como secret do Worker no dashboard: **Workers & Pages → ipcasacaiada → Settings → Variables and Secrets → Add**. O remetente `EMAIL_FROM` fica versionado em `cloudflare.config.ts`. Para validar o empacotamento sem publicar, rode `npx cf deploy --dry-run`.
+
+Em produção, o job de deploy do GitHub Actions aplica as migrações pendentes antes de publicar. O comando `--remote` manual é necessário apenas na primeira configuração ou em um deploy manual.
+
+Com os secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` e a variable `CLOUDFLARE_D1_DATABASE_ID` configurados no environment `production` do GitHub, merges na branch `main` aplicam as migrações e publicam automaticamente pelo GitHub Actions.
+
 ## Ambientes
 
 - Repositório GitHub: `arthurlma/site-ipcc` (privado).
-- Supabase cloud: projeto `SITE IPCC`, região São Paulo, referência `lcduqohlroqzukfqwkiv`.
-- Ambiente local do app: `.env.local`, ignorado pelo Git.
-- Schema e configurações de autenticação: versionados na pasta `supabase/`.
-- Senha do banco: armazenada no Chaves do macOS, nunca no repositório.
+- Banco: Cloudflare D1 `website`, binding `DB`.
+- Schema e dados iniciais: `migrations/`.
+- Sessões e credenciais: D1; senhas protegidas com PBKDF2-SHA256.
+- E-mails transacionais: Resend; `EMAIL_FROM` versionado em `cloudflare.config.ts` e `RESEND_API_KEY` configurada no Worker pelo dashboard.
+- Autenticação de deploy: `npx cf auth login`.
 
 ## Organização dos trabalhos
 
