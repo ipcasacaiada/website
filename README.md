@@ -66,7 +66,7 @@ Antes do primeiro deploy, configure `RESEND_API_KEY` como secret do Worker no da
 
 Em produção, o job de deploy do GitHub Actions aplica as migrações pendentes antes de publicar. O comando `--remote` manual é necessário apenas na primeira configuração ou em um deploy manual.
 
-Com os secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` e a variable `CLOUDFLARE_D1_DATABASE_ID` configurados no environment `production` do GitHub, merges na branch `main` aplicam as migrações e publicam automaticamente pelo GitHub Actions.
+Com os secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` e a variable `CLOUDFLARE_D1_DATABASE_ID` configurados no environment `production` do GitHub, merges na branch `master` aplicam as migrações e publicam automaticamente pelo GitHub Actions. Para publicar sem um novo push, use **Actions → CI → Run workflow**.
 
 ## Ambientes
 
