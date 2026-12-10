@@ -35,6 +35,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link to="/devocionais" className="hover:text-accent">
+                Devocionais
+              </Link>
+            </li>
+            <li>
               <Link to="/agenda" className="hover:text-accent">
                 Agenda
               </Link>

@@ -12,8 +12,11 @@ import {
   EDITORIAL_MFA_LOCKOUT_MS,
   EDITORIAL_MFA_SESSION_TTL_MS,
   checkBulletinEditorAccess,
+  checkPastoralEditorAccess,
   getEditorialMfaStatus,
+  getPastoralEditorCapabilities,
   isEligibleBulletinEditor,
+  isEligiblePastoralEditor,
   startEditorialMfaEnrollment,
   verifyEditorialMfa,
 } from "../src/server/editorial-mfa/core.ts";
@@ -1103,5 +1106,300 @@ test("Prova integrada em Cloudflare Worker (workerd) + D1 real via Miniflare com
     assert.equal(((await rNoKey.json()) as { code: string }).code, "misconfigured");
   } finally {
     await mfNoKey.dispose();
+  }
+});
+
+test("Escopos editoriais de MFA isolam elegibilidade entre Boletins e Devocionais (presbítero segue proibido de Boletins e comunicação não acessa Pastoral)", async () => {
+  const { db, raw } = createSqliteD1();
+  try {
+    const baseMs = Date.UTC(2026, 11, 10, 17, 0, 0);
+    const seedAccount = (
+      id: string,
+      email: string,
+      role: string,
+      opts: {
+        scopeType?: string | null;
+        scopeId?: string | null;
+        institutionalAssignment?: boolean;
+      } = {},
+    ) => {
+      raw
+        .prepare(
+          `INSERT INTO users (id, email, password_hash, active, email_verified_at)
+           VALUES (?, ?, 'pbkdf2$210000$salt$hash', 1, '2026-01-01T00:00:00.000Z')`,
+        )
+        .run(id, email);
+      raw
+        .prepare(
+          `INSERT INTO profiles (id, full_name, email, membership_status, active)
+           VALUES (?, ?, ?, 'member', 1)`,
+        )
+        .run(id, `Conta ${id}`, email);
+      raw
+        .prepare(
+          `INSERT INTO user_roles (id, user_id, role, scope_type, scope_id, active)
+           VALUES (?, ?, ?, ?, ?, 1)`,
+        )
+        .run(`role-${id}`, id, role, opts.scopeType ?? null, opts.scopeId ?? null);
+      if (opts.institutionalAssignment) {
+        raw
+          .prepare(
+            `INSERT INTO editorial_assignments (user_id, section, active, granted_by, revoked_at)
+             VALUES (?, 'institucional', 1, ?, NULL)`,
+          )
+          .run(id, id);
+      }
+      const tokenHash = `hash-${id}`;
+      const expiresAt = baseMs + 24 * 60 * 60 * 1000;
+      raw
+        .prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)")
+        .run(tokenHash, id, expiresAt);
+      return { tokenHash, userId: id, email, expiresAt } satisfies ActiveSessionContext;
+    };
+
+    const elderSession = seedAccount("u-elder", "presbitero@example.invalid", "elder");
+    const commSession = seedAccount("u-comm", "comunicacao@example.invalid", "communication", {
+      institutionalAssignment: true,
+    });
+    const pastorSession = seedAccount("u-pastor", "pastor@example.invalid", "pastor");
+    const adminSession = seedAccount("u-admin", "admin@example.invalid", "admin");
+    const deaconSession = seedAccount("u-deacon", "diacono@example.invalid", "deacon");
+    const scopedElderSession = seedAccount("u-scoped-elder", "scoped@example.invalid", "elder", {
+      scopeType: "ministry",
+      scopeId: "m-1",
+    });
+
+    // Elegibilidade por área
+    assert.equal(await isEligiblePastoralEditor(db, "u-elder"), true);
+    assert.equal(await isEligibleBulletinEditor(db, "u-elder"), false);
+    assert.deepEqual(await getPastoralEditorCapabilities(db, "u-elder"), {
+      canEdit: true,
+      canPublish: false,
+      canWithdraw: false,
+    });
+
+    assert.equal(await isEligibleBulletinEditor(db, "u-comm"), true);
+    assert.equal(await isEligiblePastoralEditor(db, "u-comm"), false);
+    assert.equal(await getPastoralEditorCapabilities(db, "u-comm"), null);
+
+    assert.deepEqual(await getPastoralEditorCapabilities(db, "u-pastor"), {
+      canEdit: true,
+      canPublish: true,
+      canWithdraw: true,
+    });
+    assert.deepEqual(await getPastoralEditorCapabilities(db, "u-admin"), {
+      canEdit: true,
+      canPublish: true,
+      canWithdraw: true,
+    });
+    assert.equal(await isEligiblePastoralEditor(db, "u-deacon"), false);
+    assert.equal(await isEligiblePastoralEditor(db, "u-scoped-elder"), false);
+
+    // Presbítero configura e confirma TOTP no escopo pastoral
+    assert.deepEqual(
+      await getEditorialMfaStatus(db, elderSession, TEST_ENCRYPTION_KEY_HEX, baseMs, "bulletins"),
+      { status: "not_eligible" },
+    );
+    assert.deepEqual(
+      await getEditorialMfaStatus(db, elderSession, TEST_ENCRYPTION_KEY_HEX, baseMs, "pastoral"),
+      { status: "needs_enrollment", lockedUntil: null },
+    );
+    const elderEnrolBulletins = await startEditorialMfaEnrollment(
+      db,
+      elderSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      baseMs,
+      "bulletins",
+    );
+    assert.equal(elderEnrolBulletins.ok, false);
+    assert.equal(elderEnrolBulletins.code, "forbidden");
+
+    const elderEnrolPastoral = await startEditorialMfaEnrollment(
+      db,
+      elderSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      baseMs,
+      "pastoral",
+    );
+    assert.equal(elderEnrolPastoral.ok, true);
+    const { code: elderCode } = await generateTotp(
+      decodeBase32(elderEnrolPastoral.secretBase32),
+      baseMs,
+    );
+
+    // Antes de confirmar, pastoral exige MFA
+    const elderBefore = await checkPastoralEditorAccess(
+      db,
+      elderSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      baseMs,
+    );
+    assert.equal(elderBefore.ok, false);
+    assert.equal(elderBefore.code, "mfa_required");
+
+    // Confirmar no escopo bulletins continua proibido para presbítero
+    const elderVerifyBulletins = await verifyEditorialMfa(
+      db,
+      elderSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      elderCode,
+      baseMs,
+      "bulletins",
+    );
+    assert.equal(elderVerifyBulletins.ok, false);
+    assert.equal(elderVerifyBulletins.code, "forbidden");
+
+    // Confirmar no escopo pastoral libera Devocionais (rascunho próprio) e mantém Boletins proibido
+    const elderVerifyPastoral = await verifyEditorialMfa(
+      db,
+      elderSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      elderCode,
+      baseMs,
+      "pastoral",
+    );
+    assert.equal(elderVerifyPastoral.ok, true);
+
+    const elderPastoralAccess = await checkPastoralEditorAccess(
+      db,
+      elderSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      baseMs,
+    );
+    assert.equal(elderPastoralAccess.ok, true);
+    assert.deepEqual(elderPastoralAccess.capabilities, {
+      canEdit: true,
+      canPublish: false,
+      canWithdraw: false,
+    });
+
+    const elderBulletinAccess = await checkBulletinEditorAccess(
+      db,
+      elderSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      baseMs,
+    );
+    assert.equal(elderBulletinAccess.ok, false);
+    assert.equal(elderBulletinAccess.status, 403);
+    assert.equal(elderBulletinAccess.code, "forbidden");
+
+    // Comunicação confirma TOTP em Boletins, mas segue proibida de Pastoral
+    const commEnrolPastoral = await startEditorialMfaEnrollment(
+      db,
+      commSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      baseMs,
+      "pastoral",
+    );
+    assert.equal(commEnrolPastoral.ok, false);
+    assert.equal(commEnrolPastoral.code, "forbidden");
+
+    const commEnrolBulletins = await startEditorialMfaEnrollment(
+      db,
+      commSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      baseMs,
+      "bulletins",
+    );
+    assert.equal(commEnrolBulletins.ok, true);
+    const { code: commCode } = await generateTotp(
+      decodeBase32(commEnrolBulletins.secretBase32),
+      baseMs,
+    );
+    const commVerify = await verifyEditorialMfa(
+      db,
+      commSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      commCode,
+      baseMs,
+      "bulletins",
+    );
+    assert.equal(commVerify.ok, true);
+
+    const commBulletinAccess = await checkBulletinEditorAccess(
+      db,
+      commSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      baseMs,
+    );
+    assert.equal(commBulletinAccess.ok, true);
+
+    const commPastoralAccess = await checkPastoralEditorAccess(
+      db,
+      commSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      baseMs,
+    );
+    assert.equal(commPastoralAccess.ok, false);
+    assert.equal(commPastoralAccess.status, 403);
+    assert.equal(commPastoralAccess.code, "forbidden");
+
+    // Pastor confirma TOTP e tem publicação/retirada em pastoral e acesso a boletins
+    const pastorEnrol = await startEditorialMfaEnrollment(
+      db,
+      pastorSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      baseMs,
+      "pastoral",
+    );
+    assert.equal(pastorEnrol.ok, true);
+    const { code: pastorCode } = await generateTotp(decodeBase32(pastorEnrol.secretBase32), baseMs);
+    assert.equal(
+      (
+        await verifyEditorialMfa(
+          db,
+          pastorSession,
+          TEST_ENCRYPTION_KEY_HEX,
+          pastorCode,
+          baseMs,
+          "pastoral",
+        )
+      ).ok,
+      true,
+    );
+    const pastorAccess = await checkPastoralEditorAccess(
+      db,
+      pastorSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      baseMs,
+    );
+    assert.equal(pastorAccess.ok, true);
+    assert.deepEqual(pastorAccess.capabilities, {
+      canEdit: true,
+      canPublish: true,
+      canWithdraw: true,
+    });
+    assert.equal(
+      (await checkBulletinEditorAccess(db, pastorSession, TEST_ENCRYPTION_KEY_HEX, baseMs)).ok,
+      true,
+    );
+
+    // Revogação do papel elder derruba imediatamente o acesso pastoral mesmo com sessão MFA vigente
+    raw.prepare("UPDATE user_roles SET active = 0 WHERE user_id = 'u-elder'").run();
+    const elderAfterRevoke = await checkPastoralEditorAccess(
+      db,
+      elderSession,
+      TEST_ENCRYPTION_KEY_HEX,
+      baseMs,
+    );
+    assert.equal(elderAfterRevoke.ok, false);
+    assert.equal(elderAfterRevoke.code, "forbidden");
+
+    // Diácono e presbítero com escopo permanecem negados
+    assert.equal(
+      (await checkPastoralEditorAccess(db, deaconSession, TEST_ENCRYPTION_KEY_HEX, baseMs)).ok,
+      false,
+    );
+    assert.equal(
+      (await checkPastoralEditorAccess(db, scopedElderSession, TEST_ENCRYPTION_KEY_HEX, baseMs)).ok,
+      false,
+    );
+    assert.equal(
+      (await getEditorialMfaStatus(db, adminSession, TEST_ENCRYPTION_KEY_HEX, baseMs, "pastoral"))
+        .status,
+      "needs_enrollment",
+    );
+  } finally {
+    raw.close();
   }
 });

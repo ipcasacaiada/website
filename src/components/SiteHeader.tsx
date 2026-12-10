@@ -11,6 +11,7 @@ export function SiteHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navItems = [
+    { label: "Devocionais", to: "/devocionais" },
     { label: "Nossa Igreja", to: "/nossa-igreja" },
     { label: "Agenda", to: "/agenda" },
     { label: "Boletins", to: "/boletins" },

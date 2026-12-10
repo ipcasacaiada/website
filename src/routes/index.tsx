@@ -12,6 +12,7 @@ import {
   Users,
   Globe,
   BookOpen,
+  FileText,
   Heart,
   MessageCircle,
 } from "lucide-react";
@@ -251,6 +252,22 @@ function HomePage() {
             <Button asChild variant="link" className="p-0 h-auto text-accent w-fit group">
               <Link to="/agenda" className="flex items-center gap-2">
                 Saiba mais <span className="transition-transform group-hover:translate-x-1">→</span>
+              </Link>
+            </Button>
+          </div>
+
+          {/* Devocionais */}
+          <div className="flex flex-col">
+            <FileText className="h-8 w-8 text-accent mb-4" aria-hidden="true" />
+            <h3 className="font-serif text-2xl font-bold mb-3">Devocionais</h3>
+            <p className="text-muted-foreground leading-relaxed mb-6 flex-grow">
+              Leia devocionais semanais e estudos pastorais preparados para edificação e caminhada
+              cristã.
+            </p>
+            <Button asChild variant="link" className="p-0 h-auto text-accent w-fit group">
+              <Link to="/devocionais" className="flex items-center gap-2">
+                Ler devocionais{" "}
+                <span className="transition-transform group-hover:translate-x-1">→</span>
               </Link>
             </Button>
           </div>

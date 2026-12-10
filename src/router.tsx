@@ -1,4 +1,8 @@
 import { createRouter, useRouter } from "@tanstack/react-router";
+import {
+  parseCatalogueSearch,
+  stringifyCatalogueSearch,
+} from "@/features/devotionals/library-location";
 import { routeTree } from "./routeTree.gen";
 
 function DefaultErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
@@ -57,6 +61,8 @@ function DefaultErrorComponent({ error, reset }: { error: Error; reset: () => vo
 export const getRouter = () => {
   const router = createRouter({
     routeTree,
+    parseSearch: parseCatalogueSearch,
+    stringifySearch: stringifyCatalogueSearch,
     context: {},
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
