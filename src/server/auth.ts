@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import {
   deleteCookie,
   getCookie,
@@ -387,26 +387,62 @@ async function createSession(userId: string): Promise<void> {
   });
 }
 
+export interface ActiveSessionContext {
+  tokenHash: string;
+  userId: string;
+  email: string;
+  expiresAt: number;
+}
+
+export const readActiveSession = createServerOnlyFn(
+  async (): Promise<ActiveSessionContext | null> => {
+    const token = getCookie(SESSION_COOKIE);
+    if (!token) return null;
+
+    const db = getDb();
+    const tokenHash = await sha256Hex(token);
+    const now = Date.now();
+    const session = await db
+      .prepare("SELECT user_id, expires_at FROM sessions WHERE token_hash = ?")
+      .bind(tokenHash)
+      .first<SessionRow>();
+
+    if (!session) return null;
+
+    if (session.expires_at <= now) {
+      await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(tokenHash).run();
+      deleteCookie(SESSION_COOKIE, { path: "/" });
+      return null;
+    }
+
+    const user = await db
+      .prepare(
+        `SELECT u.id, u.email
+       FROM users u
+       JOIN profiles p ON p.id = u.id
+       WHERE u.id = ?
+         AND u.active = 1
+         AND u.email_verified_at IS NOT NULL
+         AND p.active = 1`,
+      )
+      .bind(session.user_id)
+      .first<{ id: string; email: string }>();
+
+    if (!user) return null;
+
+    return {
+      tokenHash,
+      userId: user.id,
+      email: user.email,
+      expiresAt: session.expires_at,
+    };
+  },
+);
+
 async function loadSession(): Promise<AuthSession | null> {
-  const token = getCookie(SESSION_COOKIE);
-  if (!token) return null;
-
-  const db = getDb();
-  const tokenHash = await sha256Hex(token);
-  const session = await db
-    .prepare("SELECT user_id, expires_at FROM sessions WHERE token_hash = ?")
-    .bind(tokenHash)
-    .first<SessionRow>();
-
-  if (!session) return null;
-
-  if (session.expires_at <= Date.now()) {
-    await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(tokenHash).run();
-    deleteCookie(SESSION_COOKIE, { path: "/" });
-    return null;
-  }
-
-  return buildSession(session.user_id);
+  const activeSession = await readActiveSession();
+  if (!activeSession) return null;
+  return buildSession(activeSession.userId);
 }
 
 export const getSession = createServerFn({ method: "GET" }).handler(
