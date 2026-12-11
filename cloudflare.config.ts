@@ -5,9 +5,13 @@ const EMAIL_FROM = "Igreja Presbiteriana de Casa Caiada <nao-responda@send.ipcas
 export default {
   worker: {
     name: "ipcasacaiada",
-    compatibilityDate: "2026-12-07",
+    compatibilityDate: "2026-12-09",
+    previewUrls: false,
     observability: {
-      enabled: true,
+      enabled: false,
+      logs: {
+        enabled: false,
+      },
     },
     entrypoint: "@tanstack/react-start/server-entry",
     env: {
