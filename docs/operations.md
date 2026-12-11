@@ -29,12 +29,12 @@ Repositório GitHub: `https://github.com/arthurlma/site-ipcc`.
 npx cf auth login
 npx cf d1 create website
 npx cf d1 migrations apply <DATABASE_ID> --local
-npx cf d1 migrations apply <DATABASE_ID> --remote
+npx cf d1 migrations apply <DATABASE_ID>
 ```
 
-O `--local` usa o estado local em `.cloudflare/state`; `--remote` altera o banco de produção. Guarde o ID retornado por `cf d1 create` ou consulte com `npx cf d1 list`.
+O `--local` usa o estado local em `.cloudflare/state`; sem ele, o comando altera o banco de produção. `<DATABASE_ID>` precisa ser o UUID do banco — nomes e bindings não são aceitos. Guarde o ID retornado por `cf d1 create` ou consulte com `npx cf d1 list`.
 
-O `vite dev` não aplica migrações automaticamente: rode `--local` de novo após criar o banco ou adicionar migrações. Em produção, o GitHub Actions aplica as migrações pendentes antes de cada deploy na `main`; o `--remote` manual serve para a primeira configuração e para deploys manuais.
+O `vite dev` não aplica migrações automaticamente: rode `--local` de novo após criar o banco ou adicionar migrações. Em produção, o GitHub Actions aplica as migrações pendentes antes de cada deploy na branch padrão; o comando remoto manual serve para a primeira configuração e para deploys manuais.
 
 ### Promover um usuário
 
@@ -112,7 +112,7 @@ O token não deve ser gravado no repositório. O ID do D1 não é sensível e po
 ```bash
 npx cf auth login
 npx cf d1 create website
-npx cf d1 migrations apply <DATABASE_ID> --remote
+npx cf d1 migrations apply <DATABASE_ID>
 npm run deploy
 ```
 
