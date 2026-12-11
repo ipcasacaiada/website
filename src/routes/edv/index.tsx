@@ -1,118 +1,82 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { sundaySchoolId, weekdays, displayTime } from "@/features/agenda/published";
+import { AgendaReadError } from "@/features/agenda/PublicAgenda";
+import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, Users, Clock, MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookOpen, Clock } from "lucide-react";
 
 export const Route = createFileRoute("/edv/")({
+  head: () => ({ meta: [{ title: "Escola de Vida (EDV) | IPCC" }] }),
   component: EDVPage,
 });
 
 function EDVPage() {
-  const classes = [
-    {
-      name: "Classe de Adultos",
-      teacher: "Rev. Nome do Pastor",
-      subject: "Estudo Sistemático da Confissão de Fé",
-      time: "Domingo · 11h30",
-      location: "Nave do Templo",
-    },
-    {
-      name: "Classe de Jovens",
-      teacher: "Presb. Nome do Presbítero",
-      subject: "Vida Cristã e Cosmovisão Reformada",
-      time: "Domingo · 11h30",
-      location: "Sala 02",
-    },
-    {
-      name: "Classe de Adolescentes",
-      teacher: "Diác. Nome do Diácono",
-      subject: "Fundamentos da Fé Cristã",
-      time: "Domingo · 11h30",
-      location: "Sala 03",
-    },
-    {
-      name: "Escola Dominical Infantil",
-      teacher: "Equipe de Professores",
-      subject: "Histórias Bíblicas e Catecismo para Crianças",
-      time: "Domingo · 11h30",
-      location: "Salas Infantis",
-    },
-  ];
+  const { schedule } = useLoaderData({ from: "__root__" });
+  const school = schedule?.find(({ id }) => id === sundaySchoolId);
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader />
+      <SiteHeader skipToContent />
 
-      <main className="mx-auto max-w-7xl px-4 py-12 md:px-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-12 md:px-8">
         <div className="mb-12">
-          <div className="flex items-center gap-3 mb-4">
-            <BookOpen className="h-8 w-8 text-accent" />
+          <div className="mb-4 flex items-center gap-3">
+            <BookOpen aria-hidden="true" className="h-8 w-8 text-accent" />
             <h1 className="font-serif text-4xl font-bold text-primary">Escola de Vida (EDV)</h1>
           </div>
-          <p className="text-lg leading-relaxed text-muted-foreground max-w-3xl">
+          <p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">
             Nossa escola de formação cristã é o espaço dedicado ao aprofundamento bíblico, teológico
             e prático para todas as idades. Acreditamos que o conhecimento de Deus é fundamental
             para uma vida de adoração e serviço.
           </p>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2">
-          {classes.map((c) => (
-            <Card key={c.name} className="border-border hover:border-accent/40 transition-colors">
-              <CardHeader>
-                <CardTitle className="font-serif text-2xl text-primary">{c.name}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-accent mb-1">
-                    Tema Atual
-                  </p>
-                  <p className="text-lg font-medium">{c.subject}</p>
-                </div>
+        <section
+          aria-labelledby="horario-edv"
+          tabIndex={-1}
+          data-agenda-retry-focus
+          className="max-w-3xl"
+        >
+          <Card className="border-border">
+            <CardContent className="space-y-4 p-6">
+              <h2
+                id="horario-edv"
+                className="flex items-center gap-2 font-serif text-2xl font-bold text-primary"
+              >
+                <Clock aria-hidden="true" className="h-5 w-5 text-accent" /> Horário da Escola
+                Dominical
+              </h2>
+              {school ? (
+                <p className="font-medium">
+                  {weekdays[school.weekday]} · {displayTime(school.time)}
+                </p>
+              ) : schedule !== null ? (
+                <p className="text-muted-foreground">
+                  O horário da Escola Dominical ainda não está publicado.
+                </p>
+              ) : (
+                <AgendaReadError />
+              )}
+              <Link to="/agenda" className="font-medium text-primary underline underline-offset-4">
+                Consultar Agenda
+              </Link>
+            </CardContent>
+          </Card>
+        </section>
 
-                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border">
-                  <div className="flex items-start gap-2">
-                    <Users className="h-4 w-4 text-muted-foreground mt-0.5" />
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Professor
-                      </p>
-                      <p className="text-sm">{c.teacher}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Clock className="h-4 w-4 text-muted-foreground mt-0.5" />
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Horário
-                      </p>
-                      <p className="text-sm">{c.time}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Local
-                      </p>
-                      <p className="text-sm">{c.location}</p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        <section className="mt-20 p-8 bg-secondary/20 rounded-xl border border-border">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="font-serif text-2xl font-bold mb-4">Como participar?</h2>
-            <p className="text-muted-foreground mb-6">
-              A EDV acontece todos os domingos logo após o culto matutino. Não é necessário
-              inscrição prévia para as classes regulares. Basta escolher a classe de seu interesse e
-              dirigir-se à sala indicada. Visitantes são sempre bem-vindos!
+        <section className="mt-12 rounded-xl border border-border bg-secondary/20 p-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <h2 className="mb-4 font-serif text-2xl font-bold">Como participar?</h2>
+            <p className="mb-6 text-muted-foreground">
+              Visitantes são sempre bem-vindos! A lista de turmas, responsáveis e salas ainda não
+              está publicada. Para saber onde e como participar, fale com a igreja pelo canal
+              institucional.
             </p>
+            <Button asChild variant="outline">
+              <Link to="/contato">Contato institucional</Link>
+            </Button>
           </div>
         </section>
       </main>

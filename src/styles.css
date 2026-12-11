@@ -4,18 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * IPCC — Igreja Presbiteriana Conservadora do Centro
- * Rebrand oficial:
- *   Areia (Sand)        #D9C892   — primary
- *   Marinho (Navy)      #13213F   — institutional dark / text
- *   Bronze              #A87A2E   — accent / CTA
- *   Verde Oliva         #9BB89A   — success / harmony
- *   Off-white           #F2F1EC   — backgrounds
- * Tipografia:
- *   Libre Baskerville   — títulos (substituto Mission Gothic Serif)
- *   Inter               — UI / body
- */
+/* Identidade da Igreja Presbiteriana de Casa Caiada. */
 
 @theme inline {
   --font-serif: "Libre Baskerville", Georgia, serif;
@@ -52,7 +41,6 @@
 
   --color-sand: var(--sand);
   --color-navy: var(--navy);
-  --color-bronze: var(--bronze);
   --color-olive: var(--olive);
   --color-offwhite: var(--offwhite);
 
@@ -77,12 +65,12 @@
 :root {
   --radius: 0.5rem;
 
-  /* Marca IPCC */
-  --sand: oklch(0.86 0.07 92); /* #D9C892 */
-  --navy: oklch(0.25 0.06 265); /* #13213F */
-  --bronze: oklch(0.55 0.12 70); /* #A87A2E */
+  /* Cores dos vetores oficiais e apoios para a interface. */
+  --navy: #1a2644;
+  --sand: #d9c295;
+  --navy-soft: #2f3d5b;
+  --offwhite: #faf7f0;
   --olive: oklch(0.78 0.05 145); /* #9BB89A */
-  --offwhite: oklch(0.96 0.005 90); /* #F2F1EC */
 
   /* Tokens semânticos — Light (institucional) */
   --background: var(--offwhite);
@@ -93,26 +81,26 @@
   --popover-foreground: var(--navy);
 
   --primary: var(--navy);
-  --primary-foreground: var(--sand);
+  --primary-foreground: #fff;
 
   --secondary: var(--sand);
   --secondary-foreground: var(--navy);
 
   --muted: oklch(0.93 0.01 90);
-  --muted-foreground: oklch(0.45 0.03 265);
+  --muted-foreground: #49546b;
 
-  --accent: var(--bronze);
-  --accent-foreground: oklch(0.98 0.005 90);
+  --accent: var(--navy-soft);
+  --accent-foreground: #fff;
 
   --destructive: oklch(0.55 0.2 27);
   --destructive-foreground: oklch(0.98 0.005 90);
 
   --border: oklch(0.88 0.02 90);
-  --input: oklch(0.88 0.02 90);
-  --ring: var(--bronze);
+  --input: #747f96;
+  --ring: var(--navy);
 
   --chart-1: var(--navy);
-  --chart-2: var(--bronze);
+  --chart-2: oklch(0.55 0.12 70);
   --chart-3: var(--sand);
   --chart-4: var(--olive);
   --chart-5: oklch(0.55 0.08 265);
@@ -124,7 +112,7 @@
   --sidebar-accent: oklch(0.3 0.05 265);
   --sidebar-accent-foreground: var(--sand);
   --sidebar-border: oklch(0.3 0.05 265);
-  --sidebar-ring: var(--bronze);
+  --sidebar-ring: var(--sand);
 }
 
 .dark {
@@ -144,24 +132,24 @@
   --muted: oklch(0.3 0.04 265);
   --muted-foreground: oklch(0.78 0.04 90);
 
-  --accent: var(--bronze);
-  --accent-foreground: var(--offwhite);
+  --accent: var(--sand);
+  --accent-foreground: var(--navy);
 
   --destructive: oklch(0.65 0.2 22);
   --destructive-foreground: var(--offwhite);
 
   --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: var(--bronze);
+  --input: #8c99b2;
+  --ring: var(--sand);
 
   --sidebar: oklch(0.2 0.05 265);
   --sidebar-foreground: var(--sand);
-  --sidebar-primary: var(--bronze);
-  --sidebar-primary-foreground: var(--offwhite);
+  --sidebar-primary: var(--sand);
+  --sidebar-primary-foreground: var(--navy);
   --sidebar-accent: oklch(0.28 0.05 265);
   --sidebar-accent-foreground: var(--sand);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: var(--bronze);
+  --sidebar-ring: var(--sand);
 }
 
 @layer base {
@@ -190,4 +178,9 @@
     font-family: var(--font-serif);
     letter-spacing: -0.01em;
   }
+}
+
+/* Mantém o início do conteúdo abaixo do cabeçalho fixo ao seguir o atalho. */
+main#main-content[tabindex="-1"] {
+  scroll-margin-top: 7rem;
 }

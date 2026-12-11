@@ -1,61 +1,77 @@
-// @ts-nocheck
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { getHomePublications } from "@/features/home-content/public-entry";
+import { PublicHomeSpaces } from "@/features/home-content/PublicSpaces";
+import { socialProfiles } from "@/lib/church-info";
+import { getPublicUpcoming } from "@/features/agenda/api";
+import { displayTime, weekdays } from "@/features/agenda/published";
+import { UpcomingEvents } from "@/features/agenda/PublicAgenda";
+import { ChurchMapLink } from "@/components/ChurchMapLink";
+import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { IPCCCrest } from "@/components/IPCCCrest";
+import { IPCCBrand } from "@/components/IPCCBrand";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   MapPin,
   Clock,
-  Calendar,
+  Church,
   Users,
   Globe,
   BookOpen,
+  FileText,
   Heart,
   MessageCircle,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
+  loader: async () => {
+    const [home, upcoming] = await Promise.all([getHomePublications(), getPublicUpcoming()]);
+    return { home, upcoming };
+  },
   component: HomePage,
 });
 
 function HomePage() {
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader />
+      <SiteHeader skipToContent />
+      <HomeContent />
+      <SiteFooter />
+    </div>
+  );
+}
 
+function HomeContent() {
+  const { schedule } = useLoaderData({ from: "__root__" });
+  const { home, upcoming } = Route.useLoaderData();
+  return (
+    <main id="main-content" tabIndex={-1}>
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-primary text-primary-foreground">
+      <section className="relative overflow-hidden bg-navy text-white [--ring:var(--sand)]">
         <div
           aria-hidden
           className="absolute inset-0 opacity-[0.06]"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 20% 20%, var(--sand) 0%, transparent 50%), radial-gradient(circle at 80% 80%, var(--bronze) 0%, transparent 50%)",
+              "radial-gradient(circle at 20% 20%, var(--sand) 0%, transparent 50%), radial-gradient(circle at 80% 80%, white 0%, transparent 50%)",
           }}
         />
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-16 md:grid-cols-[1.2fr_1fr] md:items-center md:px-8 md:py-24">
           <div>
-            <p className="mb-4 font-serif text-xs uppercase tracking-[0.3em] text-accent">
+            <p className="mb-4 font-serif text-xs uppercase tracking-[0.3em] text-sand">
               Igreja Presbiteriana de Casa Caiada
             </p>
             <h1 className="font-serif text-4xl font-bold leading-[1.05] md:text-6xl">
               Proclamando as insondáveis riquezas de Cristo
               <br />
-              <span className="text-accent">em Olinda e no mundo.</span>
+              <span className="text-sand">em Olinda e no mundo.</span>
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-primary-foreground/80 md:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-white/85 md:text-lg">
               Somos a Igreja Presbiteriana de Casa Caiada, uma comunidade que ama a Deus, serve ao
               próximo e vive a alegria do Evangelho.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <Button
-                asChild
-                size="lg"
-                className="bg-accent text-accent-foreground hover:bg-accent/90"
-              >
+              <Button asChild size="lg" className="bg-sand text-navy hover:bg-sand/80">
                 <Link to="/nossa-igreja">Saiba mais sobre nós</Link>
               </Button>
             </div>
@@ -63,45 +79,61 @@ function HomePage() {
 
           <div className="hidden justify-center md:flex md:justify-end">
             <div className="relative">
-              <div className="absolute inset-0 -m-6 rounded-full bg-accent/10 blur-2xl" />
-              <IPCCCrest className="relative h-72 w-72 md:h-80 md:w-80" variant="sand" />
+              <div className="absolute inset-0 -m-6 rounded-full bg-sand/10 blur-2xl" />
+              <IPCCBrand
+                layout="seal"
+                background="dark"
+                decorative
+                className="relative w-64 lg:w-72"
+              />
             </div>
           </div>
         </div>
       </section>
 
+      <PublicHomeSpaces entry={home} />
+
       {/* Horários e Endereço */}
       <section className="border-b border-border bg-card">
         <div className="mx-auto grid max-w-7xl md:grid-cols-2">
-          <div className="p-8 md:p-12 border-b md:border-b-0 md:border-r border-border">
+          <section
+            aria-labelledby="home-horarios"
+            tabIndex={-1}
+            data-agenda-retry-focus
+            className="p-8 md:p-12 border-b md:border-b-0 md:border-r border-border"
+          >
             <div className="flex items-center gap-2 mb-6 text-accent">
               <Clock className="h-5 w-5" />
-              <h2 className="font-serif text-2xl font-bold text-foreground">Programação Semanal</h2>
+              <h2 id="home-horarios" className="font-serif text-2xl font-bold text-foreground">
+                Programação Semanal
+              </h2>
             </div>
-            <div className="space-y-4">
-              <div className="flex justify-between items-end border-b border-border pb-2">
-                <div>
-                  <p className="font-bold">Culto Matutino</p>
-                  <p className="text-sm text-muted-foreground">Domingo</p>
-                </div>
-                <p className="font-serif text-lg text-accent">09h00</p>
-              </div>
-              <div className="flex justify-between items-end border-b border-border pb-2">
-                <div>
-                  <p className="font-bold">Escola Dominical</p>
-                  <p className="text-sm text-muted-foreground">Domingo</p>
-                </div>
-                <p className="font-serif text-lg text-accent">10h30</p>
-              </div>
-              <div className="flex justify-between items-end border-b border-border pb-2">
-                <div>
-                  <p className="font-bold">Culto Vespertino</p>
-                  <p className="text-sm text-muted-foreground">Domingo</p>
-                </div>
-                <p className="font-serif text-lg text-accent">18h00</p>
-              </div>
-            </div>
-          </div>
+            {schedule === null && (
+              <p>
+                Não foi possível consultar os horários.{" "}
+                <Link to="/" reloadDocument className="underline">
+                  Tentar novamente
+                </Link>
+              </p>
+            )}
+            {schedule?.length === 0 && <p>Nenhum horário publicado.</p>}
+            <ul className="space-y-4">
+              {schedule?.map((entry) => (
+                <li
+                  key={entry.id}
+                  className="flex items-end justify-between gap-3 border-b border-border pb-2"
+                >
+                  <div className="break-words">
+                    <p className="font-bold">{entry.title}</p>
+                    <p className="text-sm text-muted-foreground">{weekdays[entry.weekday]}</p>
+                  </div>
+                  <p className="shrink-0 font-serif text-lg text-accent">
+                    {displayTime(entry.time)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
           <div className="p-8 md:p-12 flex flex-col justify-between">
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-4 text-accent">
@@ -114,61 +146,40 @@ function HomePage() {
                 CEP: 53.130-400
               </p>
             </div>
-            <div className="h-48 w-full rounded-lg bg-muted overflow-hidden">
-              {/* Espaço para mapa embutido */}
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3951.123456789012!2d-34.845123!3d-7.989123!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x7ab19a0a0a0a0a0b%3A0x0!2sR.+Alcina+Coelho+de+Carvalho%2C+700+-+Casa+Caiada%2C+Olinda+-+PE%2C+53130-400!5e0!3m2!1spt-BR!2sbr!4v1650000000000!5m2!1spt-BR!2sbr"
-                className="w-full h-full border-0 grayscale opacity-70 hover:grayscale-0 transition-all"
-                loading="lazy"
-                title="Localização IP Casa Caiada"
-              />
-            </div>
+            <ChurchMapLink className="w-fit font-medium text-primary underline underline-offset-4" />
           </div>
         </div>
       </section>
 
       {/* Próximos Eventos / Agenda */}
-      <section className="bg-background py-20 px-4 md:px-8">
+      <section
+        aria-labelledby="home-proximos"
+        tabIndex={-1}
+        data-agenda-retry-focus
+        className="bg-background py-20 px-4 md:px-8"
+      >
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
             <div>
               <p className="mb-3 font-serif text-xs uppercase tracking-[0.3em] text-accent">
                 Agenda
               </p>
-              <h2 className="font-serif text-3xl font-bold md:text-4xl text-primary">
+              <h2
+                id="home-proximos"
+                className="font-serif text-3xl font-bold md:text-4xl text-primary"
+              >
                 Próximos Encontros
               </h2>
             </div>
             <Button
               asChild
               variant="outline"
-              className="border-accent text-accent hover:bg-accent hover:text-white"
+              className="border-accent text-accent hover:bg-accent hover:text-accent-foreground"
             >
               <Link to="/agenda">Ver agenda completa</Link>
             </Button>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {[1, 2, 3].map((i) => (
-              <Card
-                key={i}
-                className="overflow-hidden border-border hover:border-accent/40 transition-colors"
-              >
-                <div className="h-40 bg-muted" />
-                <CardHeader className="pb-2">
-                  <div className="flex items-center gap-2 text-xs text-accent font-bold uppercase tracking-wider mb-2">
-                    <Calendar className="h-3 w-3" />
-                    <span>24 Mai · 19h30</span>
-                  </div>
-                  <CardTitle className="font-serif text-xl">Nome do Evento Exemplo</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground line-clamp-2">
-                    Uma breve descrição do que acontecerá neste evento especial da nossa comunidade.
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          <UpcomingEvents events={upcoming} limit={3} />
         </div>
       </section>
 
@@ -177,7 +188,7 @@ function HomePage() {
         <div className="mx-auto max-w-7xl grid gap-12 md:grid-cols-2 lg:grid-cols-3">
           {/* Liderança */}
           <div className="flex flex-col">
-            <IPCCCrest className="h-8 w-8 text-accent mb-4" variant="bronze" />
+            <Church className="mb-4 h-8 w-8 text-accent" aria-hidden="true" />
             <h3 className="font-serif text-2xl font-bold mb-3">Liderança</h3>
             <p className="text-muted-foreground leading-relaxed mb-6 flex-grow">
               Conheça o Conselho e a Junta Diaconal que zelam pelo rebanho e pela administração da
@@ -249,8 +260,24 @@ function HomePage() {
             </p>
 
             <Button asChild variant="link" className="p-0 h-auto text-accent w-fit group">
-              <Link to="/agenda" className="flex items-center gap-2">
+              <Link to="/edv" className="flex items-center gap-2">
                 Saiba mais <span className="transition-transform group-hover:translate-x-1">→</span>
+              </Link>
+            </Button>
+          </div>
+
+          {/* Devocionais */}
+          <div className="flex flex-col">
+            <FileText className="h-8 w-8 text-accent mb-4" aria-hidden="true" />
+            <h3 className="font-serif text-2xl font-bold mb-3">Devocionais</h3>
+            <p className="text-muted-foreground leading-relaxed mb-6 flex-grow">
+              Leia devocionais semanais e estudos pastorais preparados para edificação e caminhada
+              cristã.
+            </p>
+            <Button asChild variant="link" className="p-0 h-auto text-accent w-fit group">
+              <Link to="/devocionais" className="flex items-center gap-2">
+                Ler devocionais{" "}
+                <span className="transition-transform group-hover:translate-x-1">→</span>
               </Link>
             </Button>
           </div>
@@ -285,7 +312,7 @@ function HomePage() {
           </p>
           <div className="flex justify-center gap-6">
             <Button asChild size="lg" className="bg-red-600 hover:bg-red-700 text-white border-0">
-              <a href="#" target="_blank">
+              <a href={socialProfiles.youtube} target="_blank" rel="noopener noreferrer">
                 YouTube
               </a>
             </Button>
@@ -294,7 +321,7 @@ function HomePage() {
               size="lg"
               className="bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] hover:opacity-90 text-white border-0"
             >
-              <a href="#" target="_blank">
+              <a href={socialProfiles.instagram} target="_blank" rel="noopener noreferrer">
                 Instagram
               </a>
             </Button>
@@ -328,14 +355,12 @@ function HomePage() {
           <Button
             asChild
             variant="outline"
-            className="border-accent text-accent hover:bg-accent hover:text-white"
+            className="border-accent text-accent hover:bg-accent hover:text-accent-foreground"
           >
             <Link to="/faq">Ver perguntas frequentes</Link>
           </Button>
         </div>
       </section>
-
-      <SiteFooter />
-    </div>
+    </main>
   );
 }

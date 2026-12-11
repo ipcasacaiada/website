@@ -1,137 +1,228 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Mail, ChevronRight } from "lucide-react";
+import {
+  LEADERSHIP_GROUPS,
+  LEADERSHIP_SOURCE_URL,
+  leaderInitials,
+  type LeaderProfile,
+  type LeadershipGroup,
+} from "@/lib/leadership";
+import { secretaryMailto } from "@/features/public-institutional/contact";
+import { Mail, UserRound } from "lucide-react";
 
 export const Route = createFileRoute("/lideranca/")({
+  head: () => ({ meta: [{ title: "Liderança" }] }),
   component: LiderancaPage,
 });
 
-function LiderancaPage() {
-  const lideranca = {
-    pastor: {
-      name: "Rev. Nome do Pastor",
-      role: "Pastor Titular",
-      bio: "Breve descrição sobre o pastor...",
-    },
-    presbiteros: [
-      { name: "João da Silva", role: "Presbítero" },
-      { name: "Marcos Oliveira", role: "Presbítero" },
-      { name: "Antônio Santos", role: "Presbítero" },
-    ],
-    diaconos: [
-      { name: "Ricardo Lima", role: "Diácono" },
-      { name: "Paulo Souza", role: "Diácono" },
-      { name: "Marcelo Costa", role: "Diácono" },
-      { name: "Fábio Mendes", role: "Diácono" },
-    ],
-  };
+function LeaderPortrait({
+  leader,
+  featured = false,
+}: {
+  leader: LeaderProfile;
+  featured?: boolean;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const showPhoto = Boolean(leader.photoUrl && !imageFailed);
+  const frameClass = featured
+    ? "w-full h-72 md:w-72 md:h-auto min-h-64 shrink-0"
+    : "w-full h-48 shrink-0";
+
+  if (showPhoto) {
+    return (
+      <div className={`${frameClass} overflow-hidden bg-muted`}>
+        <img
+          src={leader.photoUrl}
+          alt={leader.photoAlt ?? `Foto de ${leader.name}`}
+          loading="lazy"
+          className="h-full w-full object-cover"
+          onError={() => setImageFailed(true)}
+        />
+      </div>
+    );
+  }
 
   return (
+    <div
+      role="img"
+      aria-label={`Retrato oficial de ${leader.name} ainda não publicado`}
+      className={`${frameClass} flex flex-col items-center justify-center gap-3 border-b border-border/60 bg-secondary/40 px-4 text-center md:border-b-0 ${featured ? "md:border-r" : ""}`}
+    >
+      <div className="flex h-20 w-20 items-center justify-center rounded-full border border-accent/30 bg-background text-primary shadow-xs">
+        <span aria-hidden="true" className="font-serif text-2xl font-bold tracking-wide">
+          {leaderInitials(leader.name)}
+        </span>
+      </div>
+      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <UserRound aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
+        <span>Foto oficial em atualização</span>
+      </div>
+    </div>
+  );
+}
+
+function LeaderCard({
+  leader,
+  group,
+  featured = false,
+}: {
+  leader: LeaderProfile;
+  group: LeadershipGroup;
+  featured?: boolean;
+}) {
+  if (featured) {
+    return (
+      <Card className="max-w-4xl overflow-hidden border-border bg-secondary/10">
+        <div className="flex flex-col md:flex-row">
+          <LeaderPortrait leader={leader} featured />
+          <div className="flex flex-1 flex-col justify-center p-6 md:p-8">
+            <h3 className="font-serif text-2xl font-bold text-foreground">{leader.name}</h3>
+            <p className="mt-1 text-xs font-bold uppercase tracking-widest text-accent">
+              {leader.role}
+              {leader.since ? ` · ${leader.since}` : ""}
+            </p>
+            <p className="mt-4 leading-relaxed text-muted-foreground">{leader.bio}</p>
+            <Button
+              asChild
+              variant="outline"
+              className="mt-6 w-fit gap-2 border-accent text-accent hover:bg-accent hover:text-accent-foreground"
+            >
+              <a
+                href={secretaryMailto(group.contactLabel)}
+                aria-label={`${group.cardContactLabel} — ${leader.name}`}
+              >
+                <Mail aria-hidden="true" className="h-4 w-4" />
+                {group.cardContactLabel}
+              </a>
+            </Button>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="flex h-full flex-col overflow-hidden border-border bg-card transition-colors hover:border-accent/40">
+      <LeaderPortrait leader={leader} />
+      <CardContent className="flex flex-1 flex-col p-5">
+        <h3 className="font-serif text-lg font-bold leading-snug text-foreground">{leader.name}</h3>
+        <p className="mt-1 text-xs font-bold uppercase tracking-wider text-accent">{leader.role}</p>
+        {leader.since && (
+          <p className="mt-0.5 text-xs font-medium text-muted-foreground">{leader.since}</p>
+        )}
+        <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">{leader.bio}</p>
+        <a
+          href={secretaryMailto(group.contactLabel)}
+          aria-label={`${group.cardContactLabel} — ${leader.name}`}
+          className="mt-4 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4 hover:text-accent"
+        >
+          <Mail aria-hidden="true" className="h-3.5 w-3.5" />
+          {group.cardContactLabel}
+        </a>
+      </CardContent>
+    </Card>
+  );
+}
+
+function LiderancaPage() {
+  return (
     <div className="min-h-screen bg-background">
-      <SiteHeader />
+      <SiteHeader skipToContent />
 
-      <main className="mx-auto max-w-7xl px-4 py-12 md:px-8">
-        <h1 className="font-serif text-4xl font-bold mb-6 text-primary">Liderança</h1>
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-12 md:px-8">
+        <h1 className="mb-6 font-serif text-4xl font-bold text-primary">Liderança</h1>
 
-        <div className="max-w-3xl mb-12">
+        <div className="mb-12 max-w-3xl">
           <p className="text-lg leading-relaxed text-muted-foreground">
-            A Igreja Presbiteriana Conservadora do Centro é governada por um Conselho de presbíteros
-            e servida por uma Junta Diaconal, segundo o modelo bíblico de governo presbiteriano.
+            A Igreja Presbiteriana de Casa Caiada é governada por um Conselho de presbíteros e
+            servida por uma Junta Diaconal, segundo o modelo bíblico de governo presbiteriano.
           </p>
+          <p className="mt-3 text-muted-foreground">
+            A IPCC procura desenvolver uma liderança plural que atue em equipe e sirva de
+            referencial para os demais membros. Os contatos abaixo abrem uma mensagem de e-mail para
+            a Secretaria, com a equipe escolhida no assunto.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button asChild variant="outline" className="gap-2">
+              <Link to="/contato">
+                <Mail aria-hidden="true" className="h-4 w-4" /> Contato institucional
+              </Link>
+            </Button>
+          </div>
         </div>
 
-        {/* Anchor Nav */}
-        <div className="flex gap-4 mb-16 border-b border-border pb-6 text-sm font-medium">
-          <a href="#pastor" className="text-muted-foreground hover:text-accent">
-            Pastor
-          </a>
-          <a href="#presbiteros" className="text-muted-foreground hover:text-accent">
-            Presbíteros
-          </a>
-          <a href="#diaconos" className="text-muted-foreground hover:text-accent">
-            Diáconos
-          </a>
+        <nav
+          aria-label="Seções da liderança"
+          className="mb-14 flex flex-wrap gap-6 border-b border-border pb-6 text-sm font-medium"
+        >
+          {LEADERSHIP_GROUPS.map(({ id, navLabel }) => (
+            <a key={id} href={"#" + id} className="text-muted-foreground hover:text-accent">
+              {navLabel}
+            </a>
+          ))}
+        </nav>
+
+        <div className="space-y-20">
+          {LEADERSHIP_GROUPS.map((group) => {
+            const leadPastor = group.id === "pastor" ? group.leaders[0] : undefined;
+            const otherPastors = group.id === "pastor" ? group.leaders.slice(1) : [];
+
+            return (
+              <section
+                key={group.id}
+                id={group.id}
+                aria-labelledby={group.id + "-titulo"}
+                tabIndex={-1}
+                className="scroll-mt-28 space-y-8"
+              >
+                <div className="flex flex-col justify-between gap-4 border-b border-border/60 pb-4 md:flex-row md:items-end">
+                  <div>
+                    <h2
+                      id={group.id + "-titulo"}
+                      className="flex items-center gap-2 font-serif text-2xl font-bold text-primary md:text-3xl"
+                    >
+                      <span aria-hidden="true" className="h-px w-8 bg-accent" /> {group.title}
+                    </h2>
+                    <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{group.subtitle}</p>
+                  </div>
+                  <a
+                    href={secretaryMailto(group.contactLabel)}
+                    className="inline-flex w-fit items-center gap-2 font-medium text-primary underline underline-offset-4 hover:text-accent"
+                  >
+                    <Mail aria-hidden="true" className="h-4 w-4" />
+                    {group.contactLabel}
+                  </a>
+                </div>
+
+                {group.id === "pastor" && leadPastor ? (
+                  <div className="space-y-8">
+                    <LeaderCard leader={leadPastor} group={group} featured />
+                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                      {otherPastors.map((leader) => (
+                        <LeaderCard key={leader.id} leader={leader} group={group} />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {group.leaders.map((leader) => (
+                      <LeaderCard key={leader.id} leader={leader} group={group} />
+                    ))}
+                  </div>
+                )}
+              </section>
+            );
+          })}
         </div>
-
-        {/* Pastor Section */}
-        <section id="pastor" className="scroll-mt-24 mb-24">
-          <h2 className="font-serif text-2xl font-bold mb-8 flex items-center gap-2">
-            <span className="h-px w-8 bg-accent" /> Pastor Titular
-          </h2>
-          <Card className="max-w-4xl border-border bg-secondary/10 overflow-hidden">
-            <div className="flex flex-col md:flex-row">
-              <div className="w-full md:w-80 h-80 bg-muted shrink-0" />
-              <div className="p-8 flex flex-col justify-center">
-                <h3 className="font-serif text-2xl font-bold mb-1">{lideranca.pastor.name}</h3>
-                <p className="text-accent font-bold text-sm uppercase tracking-widest mb-4">
-                  {lideranca.pastor.role}
-                </p>
-                <p className="text-muted-foreground leading-relaxed mb-6">{lideranca.pastor.bio}</p>
-                <Button
-                  variant="outline"
-                  className="w-fit gap-2 border-accent text-accent hover:bg-accent hover:text-white"
-                >
-                  <Mail className="h-4 w-4" /> Entrar em contato
-                </Button>
-              </div>
-            </div>
-          </Card>
-        </section>
-
-        {/* Presbíteros Section */}
-        <section id="presbiteros" className="scroll-mt-24 mb-24">
-          <h2 className="font-serif text-2xl font-bold mb-8 flex items-center gap-2">
-            <span className="h-px w-8 bg-accent" /> Presbíteros
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {lideranca.presbiteros.map((p) => (
-              <Card
-                key={p.name}
-                className="border-border overflow-hidden text-center hover:border-accent/40 transition-colors"
-              >
-                <div className="h-48 bg-muted" />
-                <CardContent className="p-4">
-                  <h4 className="font-bold">{p.name}</h4>
-                  <p className="text-xs text-muted-foreground uppercase tracking-widest mt-1">
-                    Conselho
-                  </p>
-                  <Button variant="link" size="sm" className="mt-2 text-accent p-0 h-auto">
-                    Contato
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        {/* Diáconos Section */}
-        <section id="diaconos" className="scroll-mt-24">
-          <h2 className="font-serif text-2xl font-bold mb-8 flex items-center gap-2">
-            <span className="h-px w-8 bg-accent" /> Diáconos
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {lideranca.diaconos.map((d) => (
-              <Card
-                key={d.name}
-                className="border-border overflow-hidden text-center hover:border-accent/40 transition-colors"
-              >
-                <div className="h-48 bg-muted" />
-                <CardContent className="p-4">
-                  <h4 className="font-bold">{d.name}</h4>
-                  <p className="text-xs text-muted-foreground uppercase tracking-widest mt-1">
-                    Junta Diaconal
-                  </p>
-                  <Button variant="link" size="sm" className="mt-2 text-accent p-0 h-auto">
-                    Contato
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
+        <p className="mt-12 text-sm">
+          <a href={LEADERSHIP_SOURCE_URL} className="underline">
+            Consultar a relação institucional da liderança
+          </a>
+        </p>
       </main>
 
       <SiteFooter />

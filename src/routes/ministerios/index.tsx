@@ -37,9 +37,9 @@ function MinisteriosPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader />
+      <SiteHeader skipToContent />
 
-      <main className="mx-auto max-w-7xl px-4 py-12 md:px-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-12 md:px-8">
         <h1 className="font-serif text-4xl font-bold mb-4 text-primary">Ministérios</h1>
         <p className="text-muted-foreground max-w-2xl mb-12">
           Cada membro é chamado para servir ao corpo de Cristo segundo os dons concedidos pelo
@@ -60,20 +60,13 @@ function MinisteriosPage() {
                   {m.name}
                 </h3>
                 <p className="text-sm text-muted-foreground mb-6 leading-relaxed">{m.summary}</p>
-                {m.name === "Ensino" ? (
+                {m.name === "Ensino" && (
                   <Button
                     asChild
                     variant="outline"
-                    className="w-full border-accent text-accent hover:bg-accent hover:text-white"
+                    className="w-full border-accent text-accent hover:bg-accent hover:text-accent-foreground"
                   >
                     <Link to="/edv">Saber mais</Link>
-                  </Button>
-                ) : (
-                  <Button
-                    variant="outline"
-                    className="w-full border-accent text-accent hover:bg-accent hover:text-white"
-                  >
-                    Saber mais
                   </Button>
                 )}
               </CardContent>

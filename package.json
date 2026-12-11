@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test:public": "node --experimental-strip-types --test tests/public-agenda.test.mjs tests/home-public-worker.test.mjs tests/devotionals-public-worker.test.mjs src/features/public-institutional/read-projections.test.mjs",
     "format": "prettier --write .",
     "deploy": "cf deploy",
     "cf-typegen": "cf workers types"
