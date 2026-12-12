@@ -239,9 +239,13 @@ export function PublicBulletinsPage({ publicEntry }: { publicEntry?: Bulletin[] 
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader />
+      <SiteHeader skipToContent />
 
-      <main className="mx-auto max-w-5xl px-4 py-12 md:px-8 space-y-10">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-5xl px-4 py-12 md:px-8 space-y-10"
+      >
         <div className="space-y-2">
           <h1 className="font-serif text-4xl font-bold text-primary">Boletins dominicais</h1>
           <p className="text-muted-foreground">

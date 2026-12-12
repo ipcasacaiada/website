@@ -1,4 +1,5 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import { getPublicSchedule } from "@/features/agenda/api";
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
@@ -28,6 +29,7 @@ function NotFoundComponent() {
 }
 
 export const Route = createRootRoute({
+  loader: async () => ({ schedule: await getPublicSchedule() }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -48,6 +50,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/svg+xml", href: "/brand/ipcc-compacta.svg" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -61,6 +64,33 @@ export const Route = createRootRoute({
   notFoundComponent: NotFoundComponent,
 });
 
+// O botão já recebe foco no HTML inicial, enquanto os módulos do cliente carregam.
+const mobileMenuScript = `
+  (() => {
+    const desktop = window.matchMedia("(min-width: 80rem)");
+    const getMenu = () => document.getElementById("site-mobile-navigation");
+
+    // A captura permite ativar o diálogo mesmo durante a hidratação do React.
+    function openMenu(event) {
+      if (desktop.matches || !(event.target instanceof Element)) return;
+      const trigger = event.target.closest('button[aria-controls="site-mobile-navigation"]');
+      if (!trigger) return;
+      const menu = getMenu();
+      if (menu && !menu.open) menu.showModal();
+    }
+
+    document.addEventListener("click", openMenu, { capture: true });
+
+    desktop.addEventListener("change", () => {
+      if (!desktop.matches) return;
+      const menu = getMenu();
+      if (!menu?.open) return;
+      menu.close();
+      menu.closest("header")?.querySelector("[data-site-home]")?.focus();
+    });
+  })();
+`;
+
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
@@ -68,6 +98,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: mobileMenuScript }} />
         {children}
         <Scripts />
       </body>
