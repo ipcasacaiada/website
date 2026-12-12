@@ -47,6 +47,7 @@ import { Route as MissoesIdRouteImport } from './routes/missoes/$id'
 import { Route as NossaIgrejaIndexRouteImport } from './routes/nossa-igreja/index'
 import { Route as PequenosGruposIndexRouteImport } from './routes/pequenos-grupos/index'
 import { Route as ServicosMembrosIndexRouteImport } from './routes/servicos-membros/index'
+import { Route as AgendaEventIdOriginalDateRouteImport } from './routes/agenda/$eventId.$originalDate'
 import { Route as ApiBoletinsIndexRouteImport } from './routes/api/boletins/index'
 import { Route as ApiBoletinsSplatRouteImport } from './routes/api/boletins/$'
 import { Route as ApiBoletinsAccessRouteImport } from './routes/api/boletins/access'
@@ -256,6 +257,12 @@ const ServicosMembrosIndexRoute = ServicosMembrosIndexRouteImport.update({
   path: '/servicos-membros/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgendaEventIdOriginalDateRoute =
+  AgendaEventIdOriginalDateRouteImport.update({
+    id: '/agenda/$eventId/$originalDate',
+    path: '/agenda/$eventId/$originalDate',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiBoletinsIndexRoute = ApiBoletinsIndexRouteImport.update({
   id: '/api/boletins/',
   path: '/api/boletins/',
@@ -386,6 +393,7 @@ export interface FileRoutesByFullPath {
   '/nossa-igreja/': typeof NossaIgrejaIndexRoute
   '/pequenos-grupos/': typeof PequenosGruposIndexRoute
   '/servicos-membros/': typeof ServicosMembrosIndexRoute
+  '/agenda/$eventId/$originalDate': typeof AgendaEventIdOriginalDateRoute
   '/api/boletins/$': typeof ApiBoletinsSplatRoute
   '/api/boletins/access': typeof ApiBoletinsAccessRoute
   '/api/devocionais/$': typeof ApiDevocionaisSplatRoute
@@ -443,6 +451,7 @@ export interface FileRoutesByTo {
   '/nossa-igreja': typeof NossaIgrejaIndexRoute
   '/pequenos-grupos': typeof PequenosGruposIndexRoute
   '/servicos-membros': typeof ServicosMembrosIndexRoute
+  '/agenda/$eventId/$originalDate': typeof AgendaEventIdOriginalDateRoute
   '/api/boletins/$': typeof ApiBoletinsSplatRoute
   '/api/boletins/access': typeof ApiBoletinsAccessRoute
   '/api/devocionais/$': typeof ApiDevocionaisSplatRoute
@@ -501,6 +510,7 @@ export interface FileRoutesById {
   '/nossa-igreja/': typeof NossaIgrejaIndexRoute
   '/pequenos-grupos/': typeof PequenosGruposIndexRoute
   '/servicos-membros/': typeof ServicosMembrosIndexRoute
+  '/agenda/$eventId/$originalDate': typeof AgendaEventIdOriginalDateRoute
   '/api/boletins/$': typeof ApiBoletinsSplatRoute
   '/api/boletins/access': typeof ApiBoletinsAccessRoute
   '/api/devocionais/$': typeof ApiDevocionaisSplatRoute
@@ -560,6 +570,7 @@ export interface FileRouteTypes {
     | '/nossa-igreja/'
     | '/pequenos-grupos/'
     | '/servicos-membros/'
+    | '/agenda/$eventId/$originalDate'
     | '/api/boletins/$'
     | '/api/boletins/access'
     | '/api/devocionais/$'
@@ -617,6 +628,7 @@ export interface FileRouteTypes {
     | '/nossa-igreja'
     | '/pequenos-grupos'
     | '/servicos-membros'
+    | '/agenda/$eventId/$originalDate'
     | '/api/boletins/$'
     | '/api/boletins/access'
     | '/api/devocionais/$'
@@ -674,6 +686,7 @@ export interface FileRouteTypes {
     | '/nossa-igreja/'
     | '/pequenos-grupos/'
     | '/servicos-membros/'
+    | '/agenda/$eventId/$originalDate'
     | '/api/boletins/$'
     | '/api/boletins/access'
     | '/api/devocionais/$'
@@ -717,6 +730,7 @@ export interface RootRouteChildren {
   NossaIgrejaIndexRoute: typeof NossaIgrejaIndexRoute
   PequenosGruposIndexRoute: typeof PequenosGruposIndexRoute
   ServicosMembrosIndexRoute: typeof ServicosMembrosIndexRoute
+  AgendaEventIdOriginalDateRoute: typeof AgendaEventIdOriginalDateRoute
   ApiBoletinsSplatRoute: typeof ApiBoletinsSplatRoute
   ApiBoletinsAccessRoute: typeof ApiBoletinsAccessRoute
   ApiDevocionaisSplatRoute: typeof ApiDevocionaisSplatRoute
@@ -999,6 +1013,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicosMembrosIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agenda/$eventId/$originalDate': {
+      id: '/agenda/$eventId/$originalDate'
+      path: '/agenda/$eventId/$originalDate'
+      fullPath: '/agenda/$eventId/$originalDate'
+      preLoaderRoute: typeof AgendaEventIdOriginalDateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/boletins/': {
       id: '/api/boletins/'
       path: '/api/boletins'
@@ -1239,6 +1260,7 @@ const rootRouteChildren: RootRouteChildren = {
   NossaIgrejaIndexRoute: NossaIgrejaIndexRoute,
   PequenosGruposIndexRoute: PequenosGruposIndexRoute,
   ServicosMembrosIndexRoute: ServicosMembrosIndexRoute,
+  AgendaEventIdOriginalDateRoute: AgendaEventIdOriginalDateRoute,
   ApiBoletinsSplatRoute: ApiBoletinsSplatRoute,
   ApiBoletinsAccessRoute: ApiBoletinsAccessRoute,
   ApiDevocionaisSplatRoute: ApiDevocionaisSplatRoute,

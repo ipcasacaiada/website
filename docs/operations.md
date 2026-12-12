@@ -37,12 +37,12 @@ Para o aceite, entre com uma conta fictícia autorizada, confirme o segundo fato
 npx cf auth login
 npx cf d1 create website
 npx cf d1 migrations apply <DATABASE_ID> --local
-npx cf d1 migrations apply <DATABASE_ID> --remote
+npx cf d1 migrations apply <DATABASE_ID>
 ```
 
-O `--local` usa o estado local em `.cloudflare/state`; `--remote` altera o banco de produção. Guarde o ID retornado por `cf d1 create` ou consulte com `npx cf d1 list`.
+O `--local` usa o estado local em `.cloudflare/state`; sem ele, o comando altera o banco de produção. `<DATABASE_ID>` precisa ser o UUID do banco — nomes e bindings não são aceitos. Guarde o ID retornado por `cf d1 create` ou consulte com `npx cf d1 list`.
 
-O `vite dev` não aplica migrações automaticamente: rode `--local` de novo após criar o banco ou adicionar migrações. Em produção, o GitHub Actions aplica as migrações pendentes antes de cada deploy na `main`; o `--remote` manual serve para a primeira configuração e para deploys manuais.
+O `vite dev` não aplica migrações automaticamente: rode `--local` de novo após criar o banco ou adicionar migrações. Em produção, o GitHub Actions aplica as migrações pendentes antes de cada deploy na branch padrão; o comando remoto manual serve para a primeira configuração e para deploys manuais.
 
 ### Promover um usuário
 
@@ -95,13 +95,15 @@ O remetente `EMAIL_FROM` fica versionado em `cloudflare.config.ts`, com o valor 
 
 ## Deploy contínuo no GitHub Actions
 
-O workflow `.github/workflows/ci.yml` valida todo push e pull request. Em pushes para `main` (branch padrão do repositório), o job `deploy` roda depois do job `validate` e:
+O workflow `.github/workflows/ci.yml` valida todo push, pull request e entrada na merge queue. Em pushes para a branch padrão do repositório (`master`), o job `deploy` roda depois do job `validate` e:
 
 1. aplica as migrações pendentes no D1 remoto;
 2. gera o build do Worker;
 3. publica com `cf deploy --prebuilt`.
 
 Os secrets do Resend não passam pelo GitHub Actions: eles já estão configurados no Worker e são preservados no deploy.
+
+Para disparar um deploy manualmente, abra **Actions → CI → Run workflow**, escolha a branch e confirme. O job `validate` roda antes e o `deploy` publica a branch selecionada no environment `production`.
 
 ### Secrets e variáveis do environment `production`
 
@@ -118,13 +120,13 @@ O token não deve ser gravado no repositório. O ID do D1 não é sensível e po
 ```bash
 npx cf auth login
 npx cf d1 create website
-npx cf d1 migrations apply <DATABASE_ID> --remote
+npx cf d1 migrations apply <DATABASE_ID>
 npm run deploy
 ```
 
-Antes do primeiro deploy, cadastre `RESEND_API_KEY` no dashboard do Worker. O `EMAIL_FROM` já está versionado em `cloudflare.config.ts`. Depois, cadastre os secrets e a variable do GitHub no environment `production` e faça merge na `main`. O job de deploy aplica as migrações futuras automaticamente.
+Antes do primeiro deploy, cadastre `RESEND_API_KEY` no dashboard do Worker. O `EMAIL_FROM` já está versionado em `cloudflare.config.ts`. Depois, cadastre os secrets e a variable do GitHub no environment `production` e faça merge na `master`. O job de deploy aplica as migrações futuras automaticamente.
 
-Se o repositório for renomeado para `master`, atualize o filtro `branches` e a condição `github.ref` no workflow.
+A condição do job `deploy` usa `github.event.repository.default_branch`, então continua válida se a branch padrão for renomeada.
 
 ## Validação antes de commit
 
@@ -135,4 +137,4 @@ npm run build
 npm audit
 ```
 
-O GitHub Actions repete lint, verificação de tipos e build em cada push e pull request; o deploy só acontece em pushes para `main`.
+O GitHub Actions repete lint, verificação de tipos e build em cada push e pull request; o deploy acontece em pushes para a branch padrão ou por execução manual (`workflow_dispatch`).

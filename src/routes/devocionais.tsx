@@ -17,6 +17,7 @@ function isLibraryIndex(pathname: string): boolean {
 }
 
 export const Route = createFileRoute("/devocionais")({
+  headers: () => ({ "Cache-Control": "private, no-store" }),
   validateSearch: libraryLocation,
   loaderDeps: ({ search }) => libraryQueryFromLocation(search),
   loader: ({ location, deps }) =>
