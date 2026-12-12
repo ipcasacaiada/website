@@ -58,15 +58,15 @@ O build é empacotado para o runtime do Cloudflare Workers pelo `@cloudflare/vit
 
 ```bash
 npx cf auth login # apenas uma vez
-npx cf d1 migrations apply <DATABASE_ID> --remote
+npx cf d1 migrations apply <DATABASE_ID>
 npm run deploy
 ```
 
 Antes do primeiro deploy, configure `RESEND_API_KEY` como secret do Worker no dashboard: **Workers & Pages → ipcasacaiada → Settings → Variables and Secrets → Add**. O remetente `EMAIL_FROM` fica versionado em `cloudflare.config.ts`. Para validar o empacotamento sem publicar, rode `npx cf deploy --dry-run`.
 
-Em produção, o job de deploy do GitHub Actions aplica as migrações pendentes antes de publicar. O comando `--remote` manual é necessário apenas na primeira configuração ou em um deploy manual.
+Em produção, o job de deploy do GitHub Actions aplica as migrações pendentes antes de publicar. Sem `--local`, o `cf d1 migrations apply` atua no banco remoto; use `<DATABASE_ID>` no formato UUID (nomes e bindings não são aceitos).
 
-Com os secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` e a variable `CLOUDFLARE_D1_DATABASE_ID` configurados no environment `production` do GitHub, merges na branch `main` aplicam as migrações e publicam automaticamente pelo GitHub Actions.
+Com os secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` e a variable `CLOUDFLARE_D1_DATABASE_ID` (UUID do banco) configurados no environment `production` do GitHub, merges na branch `master` aplicam as migrações e publicam automaticamente pelo GitHub Actions. Para publicar sem um novo push, use **Actions → CI → Run workflow**.
 
 ## Ambientes
 
