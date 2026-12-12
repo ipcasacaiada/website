@@ -5,3 +5,7 @@ RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxx
 # O remetente fica em cloudflare.config.ts.
 # Para sobrescrever apenas no ambiente local, descomente:
 # EMAIL_FROM="IP Casa Caiada <nao-responda@seudominio.com>"
+
+# Para testar o segundo fator editorial localmente, gere uma chave exclusiva
+# com openssl rand -hex 32 e guarde o valor em .dev.vars.
+EDITORIAL_MFA_ENCRYPTION_KEY=
