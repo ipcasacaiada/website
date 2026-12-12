@@ -1,4 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
+import { OfficeNotices } from "@/features/pastoral-office/OfficeNotices";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useProfile } from "@/hooks/use-profile";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -75,6 +76,7 @@ export function DashboardTopArea() {
           </Link>
         </CardHeader>
         <CardContent className="space-y-4">
+          <OfficeNotices compact />
           <NotificationItem
             title="Reunião de Líderes"
             type="Urgente"
@@ -146,6 +148,7 @@ export function DashboardTopArea() {
             to="/dashboard/solicitacoes/nova"
             icon={PlusCircle}
           />
+          <ShortcutButton label="Gabinete pastoral" to="/dashboard/gabinete" icon={Calendar} />
           <ShortcutButton label="Ver Relatórios" to="/dashboard/relatorios" icon={BarChart3} />
           <ShortcutButton label="Meus Dados" to="/dashboard/meus-dados" icon={User} />
           <ShortcutButton label="Avisos" to="/dashboard/avisos" icon={Megaphone} />
@@ -263,6 +266,11 @@ export function RoleBlocks() {
       role: "pastor",
       path: "/dashboard/pastoral",
       reportPath: "/dashboard/relatorios?escopo=pastoral",
+      extraLink: {
+        label: "Gabinete pastoral",
+        to: "/dashboard/gabinete",
+        search: { aba: "pastor" },
+      },
       order: 2,
     },
     {
@@ -273,7 +281,28 @@ export function RoleBlocks() {
       role: "presbitero",
       path: "/dashboard/pastoral",
       reportPath: "/dashboard/relatorios?escopo=pastoral",
+      extraLink: {
+        label: "Gabinete pastoral",
+        to: "/dashboard/gabinete",
+        search: { aba: "pastor" },
+      },
       order: 3,
+    },
+    {
+      id: "secretaria",
+      title: "Secretaria",
+      icon: ClipboardList,
+      description: "Apoio operacional à Central de Solicitações e agenda do gabinete pastoral.",
+      role: "secretaria",
+      path: "/dashboard/solicitacoes",
+      reportPath: "/dashboard/relatorios?escopo=secretaria",
+      extraLink: {
+        label: "Agenda do gabinete",
+        to: "/dashboard/gabinete",
+        search: { aba: "secretaria" },
+      },
+      onlyExactRole: true,
+      order: 3.5,
     },
     {
       id: "diacono",
@@ -356,6 +385,7 @@ export function RoleBlocks() {
         // Se for admin, pastor ou presbítero, o card de membro/visitante é redundante
         const isHighLevel = roles.some((r) => ["admin", "pastor", "presbitero"].includes(r));
         if (isHighLevel && (block.id === "membro" || block.id === "visitante")) return false;
+        if ("onlyExactRole" in block && block.onlyExactRole) return hasRole;
 
         return hasRole || roles.includes("admin");
       })
@@ -390,6 +420,15 @@ export function RoleBlocks() {
               >
                 Acessar Painel
               </Link>
+              {"extraLink" in block && block.extraLink && (
+                <Link
+                  to={block.extraLink.to as any}
+                  search={block.extraLink.search as any}
+                  className="z-10 inline-flex items-center justify-center rounded-md border border-accent/40 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-accent transition-colors hover:bg-accent/10 active:scale-95"
+                >
+                  {block.extraLink.label}
+                </Link>
+              )}
               <Link
                 to={block.reportPath as any}
                 className="z-10 inline-flex items-center justify-center rounded-md border border-border px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:bg-muted active:scale-95"
@@ -481,6 +520,7 @@ export function QuickAccess() {
     { label: "Contato", to: "/contato", icon: Mail },
     { label: "Dízimos e ofertas", to: "/doacoes", icon: Heart },
     { label: "Meus dados", to: "/dashboard/meus-dados", icon: User },
+    { label: "Gabinete pastoral", to: "/dashboard/gabinete", icon: Calendar },
     { label: "Minhas solicitações", to: "/dashboard/minhas-solicitacoes", icon: ClipboardList },
   ];
 

@@ -20,11 +20,12 @@ const ROLE_PRIORITY = {
   presbitero: 3,
   diacono: 4,
   comunicacao: 5,
-  lider_ministerio: 6,
-  lider_pg: 7,
-  responsavel_missao: 8,
-  membro: 9,
-  visitante: 10,
+  secretaria: 6,
+  lider_ministerio: 7,
+  lider_pg: 8,
+  responsavel_missao: 9,
+  membro: 10,
+  visitante: 11,
 };
 
 export function usePermissions() {

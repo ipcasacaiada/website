@@ -1,5 +1,5 @@
-import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
-import { DashboardPlaceholder } from "@/components/dashboard/DashboardPlaceholders";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
+import { OfficeNotices } from "@/features/pastoral-office/OfficeNotices";
 
 export const Route = createFileRoute("/dashboard/avisos")({
   component: AvisosLayout,
@@ -11,10 +11,13 @@ function AvisosLayout() {
 
   if (isExact) {
     return (
-      <DashboardPlaceholder
-        title="Avisos Internos"
-        description="Central de avisos e comunicações oficiais para membros e liderança."
-      />
+      <main className="container mx-auto space-y-6 px-4 py-10">
+        <Link to="/dashboard" className="text-sm underline">
+          Voltar ao portal
+        </Link>
+        <h1 className="font-serif text-3xl font-bold text-primary">Avisos internos</h1>
+        <OfficeNotices />
+      </main>
     );
   }
 
