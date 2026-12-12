@@ -40,6 +40,7 @@ import { PublicDevotionalArticlePage, PublicDevotionalsLibraryPage } from "./pub
 
 async function renderAtPath(initialUrl: string, renderComponent: () => ReactNode) {
   const rootRoute = createRootRoute({
+    loader: () => ({ schedule: [] }),
     component: () => <Outlet />,
   });
 
