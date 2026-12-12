@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConfirmarEmailRouteImport } from './routes/confirmar-email'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DevocionaisRouteImport } from './routes/devocionais'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RecuperarSenhaRouteImport } from './routes/recuperar-senha'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
@@ -32,6 +33,7 @@ import { Route as DashboardPastoralRouteImport } from './routes/dashboard/pastor
 import { Route as DashboardPequenosGruposRouteImport } from './routes/dashboard/pequenos-grupos'
 import { Route as DashboardRelatoriosRouteImport } from './routes/dashboard/relatorios'
 import { Route as DashboardSolicitacoesRouteImport } from './routes/dashboard/solicitacoes'
+import { Route as DevocionaisSlugRouteImport } from './routes/devocionais.$slug'
 import { Route as DoacoesIndexRouteImport } from './routes/doacoes/index'
 import { Route as EdvIndexRouteImport } from './routes/edv/index'
 import { Route as FaqIndexRouteImport } from './routes/faq/index'
@@ -42,6 +44,10 @@ import { Route as MissoesIdRouteImport } from './routes/missoes/$id'
 import { Route as NossaIgrejaIndexRouteImport } from './routes/nossa-igreja/index'
 import { Route as PequenosGruposIndexRouteImport } from './routes/pequenos-grupos/index'
 import { Route as ServicosMembrosIndexRouteImport } from './routes/servicos-membros/index'
+import { Route as AgendaEventIdOriginalDateRouteImport } from './routes/agenda/$eventId.$originalDate'
+import { Route as ApiDevocionaisIndexRouteImport } from './routes/api/devocionais/index'
+import { Route as ApiDevocionaisSplatRouteImport } from './routes/api/devocionais/$'
+import { Route as ApiDevocionaisSlugRouteImport } from './routes/api/devocionais/$slug'
 import { Route as DashboardAvisosIdRouteImport } from './routes/dashboard/avisos.$id'
 import { Route as DashboardMinhasSolicitacoesIdRouteImport } from './routes/dashboard/minhas-solicitacoes.$id'
 import { Route as DashboardSolicitacaoIdRouteImport } from './routes/dashboard/solicitacao.$id'
@@ -61,6 +67,11 @@ const ConfirmarEmailRoute = ConfirmarEmailRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevocionaisRoute = DevocionaisRouteImport.update({
+  id: '/devocionais',
+  path: '/devocionais',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -164,6 +175,11 @@ const DashboardSolicitacoesRoute = DashboardSolicitacoesRouteImport.update({
   path: '/solicitacoes',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DevocionaisSlugRoute = DevocionaisSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => DevocionaisRoute,
+} as any)
 const DoacoesIndexRoute = DoacoesIndexRouteImport.update({
   id: '/doacoes/',
   path: '/doacoes/',
@@ -214,6 +230,27 @@ const ServicosMembrosIndexRoute = ServicosMembrosIndexRouteImport.update({
   path: '/servicos-membros/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgendaEventIdOriginalDateRoute =
+  AgendaEventIdOriginalDateRouteImport.update({
+    id: '/agenda/$eventId/$originalDate',
+    path: '/agenda/$eventId/$originalDate',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiDevocionaisIndexRoute = ApiDevocionaisIndexRouteImport.update({
+  id: '/api/devocionais/',
+  path: '/api/devocionais/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDevocionaisSplatRoute = ApiDevocionaisSplatRouteImport.update({
+  id: '/api/devocionais/$',
+  path: '/api/devocionais/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDevocionaisSlugRoute = ApiDevocionaisSlugRouteImport.update({
+  id: '/api/devocionais/$slug',
+  path: '/api/devocionais/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardAvisosIdRoute = DashboardAvisosIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -246,6 +283,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/devocionais': typeof DevocionaisRouteWithChildren
   '/login': typeof LoginRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
@@ -262,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/pequenos-grupos': typeof DashboardPequenosGruposRoute
   '/dashboard/relatorios': typeof DashboardRelatoriosRoute
   '/dashboard/solicitacoes': typeof DashboardSolicitacoesRouteWithChildren
+  '/devocionais/$slug': typeof DevocionaisSlugRoute
   '/missoes/$id': typeof MissoesIdRoute
   '/agenda/': typeof AgendaIndexRoute
   '/boletins/': typeof BoletinsIndexRoute
@@ -276,16 +315,21 @@ export interface FileRoutesByFullPath {
   '/nossa-igreja/': typeof NossaIgrejaIndexRoute
   '/pequenos-grupos/': typeof PequenosGruposIndexRoute
   '/servicos-membros/': typeof ServicosMembrosIndexRoute
+  '/agenda/$eventId/$originalDate': typeof AgendaEventIdOriginalDateRoute
+  '/api/devocionais/$': typeof ApiDevocionaisSplatRoute
+  '/api/devocionais/$slug': typeof ApiDevocionaisSlugRoute
   '/dashboard/avisos/$id': typeof DashboardAvisosIdRoute
   '/dashboard/minhas-solicitacoes/$id': typeof DashboardMinhasSolicitacoesIdRoute
   '/dashboard/solicitacao/$id': typeof DashboardSolicitacaoIdRoute
   '/dashboard/solicitacoes/$id': typeof DashboardSolicitacoesIdRoute
   '/dashboard/solicitacoes/nova': typeof DashboardSolicitacoesNovaRoute
+  '/api/devocionais/': typeof ApiDevocionaisIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/devocionais': typeof DevocionaisRouteWithChildren
   '/login': typeof LoginRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
@@ -302,6 +346,7 @@ export interface FileRoutesByTo {
   '/dashboard/pequenos-grupos': typeof DashboardPequenosGruposRoute
   '/dashboard/relatorios': typeof DashboardRelatoriosRoute
   '/dashboard/solicitacoes': typeof DashboardSolicitacoesRouteWithChildren
+  '/devocionais/$slug': typeof DevocionaisSlugRoute
   '/missoes/$id': typeof MissoesIdRoute
   '/agenda': typeof AgendaIndexRoute
   '/boletins': typeof BoletinsIndexRoute
@@ -316,17 +361,22 @@ export interface FileRoutesByTo {
   '/nossa-igreja': typeof NossaIgrejaIndexRoute
   '/pequenos-grupos': typeof PequenosGruposIndexRoute
   '/servicos-membros': typeof ServicosMembrosIndexRoute
+  '/agenda/$eventId/$originalDate': typeof AgendaEventIdOriginalDateRoute
+  '/api/devocionais/$': typeof ApiDevocionaisSplatRoute
+  '/api/devocionais/$slug': typeof ApiDevocionaisSlugRoute
   '/dashboard/avisos/$id': typeof DashboardAvisosIdRoute
   '/dashboard/minhas-solicitacoes/$id': typeof DashboardMinhasSolicitacoesIdRoute
   '/dashboard/solicitacao/$id': typeof DashboardSolicitacaoIdRoute
   '/dashboard/solicitacoes/$id': typeof DashboardSolicitacoesIdRoute
   '/dashboard/solicitacoes/nova': typeof DashboardSolicitacoesNovaRoute
+  '/api/devocionais': typeof ApiDevocionaisIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/devocionais': typeof DevocionaisRouteWithChildren
   '/login': typeof LoginRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
@@ -343,6 +393,7 @@ export interface FileRoutesById {
   '/dashboard/pequenos-grupos': typeof DashboardPequenosGruposRoute
   '/dashboard/relatorios': typeof DashboardRelatoriosRoute
   '/dashboard/solicitacoes': typeof DashboardSolicitacoesRouteWithChildren
+  '/devocionais/$slug': typeof DevocionaisSlugRoute
   '/missoes/$id': typeof MissoesIdRoute
   '/agenda/': typeof AgendaIndexRoute
   '/boletins/': typeof BoletinsIndexRoute
@@ -357,11 +408,15 @@ export interface FileRoutesById {
   '/nossa-igreja/': typeof NossaIgrejaIndexRoute
   '/pequenos-grupos/': typeof PequenosGruposIndexRoute
   '/servicos-membros/': typeof ServicosMembrosIndexRoute
+  '/agenda/$eventId/$originalDate': typeof AgendaEventIdOriginalDateRoute
+  '/api/devocionais/$': typeof ApiDevocionaisSplatRoute
+  '/api/devocionais/$slug': typeof ApiDevocionaisSlugRoute
   '/dashboard/avisos/$id': typeof DashboardAvisosIdRoute
   '/dashboard/minhas-solicitacoes/$id': typeof DashboardMinhasSolicitacoesIdRoute
   '/dashboard/solicitacao/$id': typeof DashboardSolicitacaoIdRoute
   '/dashboard/solicitacoes/$id': typeof DashboardSolicitacoesIdRoute
   '/dashboard/solicitacoes/nova': typeof DashboardSolicitacoesNovaRoute
+  '/api/devocionais/': typeof ApiDevocionaisIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -369,6 +424,7 @@ export interface FileRouteTypes {
     | '/'
     | '/confirmar-email'
     | '/dashboard'
+    | '/devocionais'
     | '/login'
     | '/recuperar-senha'
     | '/redefinir-senha'
@@ -385,6 +441,7 @@ export interface FileRouteTypes {
     | '/dashboard/pequenos-grupos'
     | '/dashboard/relatorios'
     | '/dashboard/solicitacoes'
+    | '/devocionais/$slug'
     | '/missoes/$id'
     | '/agenda/'
     | '/boletins/'
@@ -399,16 +456,21 @@ export interface FileRouteTypes {
     | '/nossa-igreja/'
     | '/pequenos-grupos/'
     | '/servicos-membros/'
+    | '/agenda/$eventId/$originalDate'
+    | '/api/devocionais/$'
+    | '/api/devocionais/$slug'
     | '/dashboard/avisos/$id'
     | '/dashboard/minhas-solicitacoes/$id'
     | '/dashboard/solicitacao/$id'
     | '/dashboard/solicitacoes/$id'
     | '/dashboard/solicitacoes/nova'
+    | '/api/devocionais/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/confirmar-email'
     | '/dashboard'
+    | '/devocionais'
     | '/login'
     | '/recuperar-senha'
     | '/redefinir-senha'
@@ -425,6 +487,7 @@ export interface FileRouteTypes {
     | '/dashboard/pequenos-grupos'
     | '/dashboard/relatorios'
     | '/dashboard/solicitacoes'
+    | '/devocionais/$slug'
     | '/missoes/$id'
     | '/agenda'
     | '/boletins'
@@ -439,16 +502,21 @@ export interface FileRouteTypes {
     | '/nossa-igreja'
     | '/pequenos-grupos'
     | '/servicos-membros'
+    | '/agenda/$eventId/$originalDate'
+    | '/api/devocionais/$'
+    | '/api/devocionais/$slug'
     | '/dashboard/avisos/$id'
     | '/dashboard/minhas-solicitacoes/$id'
     | '/dashboard/solicitacao/$id'
     | '/dashboard/solicitacoes/$id'
     | '/dashboard/solicitacoes/nova'
+    | '/api/devocionais'
   id:
     | '__root__'
     | '/'
     | '/confirmar-email'
     | '/dashboard'
+    | '/devocionais'
     | '/login'
     | '/recuperar-senha'
     | '/redefinir-senha'
@@ -465,6 +533,7 @@ export interface FileRouteTypes {
     | '/dashboard/pequenos-grupos'
     | '/dashboard/relatorios'
     | '/dashboard/solicitacoes'
+    | '/devocionais/$slug'
     | '/missoes/$id'
     | '/agenda/'
     | '/boletins/'
@@ -479,17 +548,22 @@ export interface FileRouteTypes {
     | '/nossa-igreja/'
     | '/pequenos-grupos/'
     | '/servicos-membros/'
+    | '/agenda/$eventId/$originalDate'
+    | '/api/devocionais/$'
+    | '/api/devocionais/$slug'
     | '/dashboard/avisos/$id'
     | '/dashboard/minhas-solicitacoes/$id'
     | '/dashboard/solicitacao/$id'
     | '/dashboard/solicitacoes/$id'
     | '/dashboard/solicitacoes/nova'
+    | '/api/devocionais/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConfirmarEmailRoute: typeof ConfirmarEmailRoute
   DashboardRoute: typeof DashboardRouteWithChildren
+  DevocionaisRoute: typeof DevocionaisRouteWithChildren
   LoginRoute: typeof LoginRoute
   RecuperarSenhaRoute: typeof RecuperarSenhaRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
@@ -508,6 +582,10 @@ export interface RootRouteChildren {
   NossaIgrejaIndexRoute: typeof NossaIgrejaIndexRoute
   PequenosGruposIndexRoute: typeof PequenosGruposIndexRoute
   ServicosMembrosIndexRoute: typeof ServicosMembrosIndexRoute
+  AgendaEventIdOriginalDateRoute: typeof AgendaEventIdOriginalDateRoute
+  ApiDevocionaisSplatRoute: typeof ApiDevocionaisSplatRoute
+  ApiDevocionaisSlugRoute: typeof ApiDevocionaisSlugRoute
+  ApiDevocionaisIndexRoute: typeof ApiDevocionaisIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -531,6 +609,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/devocionais': {
+      id: '/devocionais'
+      path: '/devocionais'
+      fullPath: '/devocionais'
+      preLoaderRoute: typeof DevocionaisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -673,6 +758,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSolicitacoesRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/devocionais/$slug': {
+      id: '/devocionais/$slug'
+      path: '/$slug'
+      fullPath: '/devocionais/$slug'
+      preLoaderRoute: typeof DevocionaisSlugRouteImport
+      parentRoute: typeof DevocionaisRoute
+    }
     '/doacoes/': {
       id: '/doacoes/'
       path: '/doacoes'
@@ -741,6 +833,34 @@ declare module '@tanstack/react-router' {
       path: '/servicos-membros'
       fullPath: '/servicos-membros/'
       preLoaderRoute: typeof ServicosMembrosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agenda/$eventId/$originalDate': {
+      id: '/agenda/$eventId/$originalDate'
+      path: '/agenda/$eventId/$originalDate'
+      fullPath: '/agenda/$eventId/$originalDate'
+      preLoaderRoute: typeof AgendaEventIdOriginalDateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/devocionais/': {
+      id: '/api/devocionais/'
+      path: '/api/devocionais'
+      fullPath: '/api/devocionais/'
+      preLoaderRoute: typeof ApiDevocionaisIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/devocionais/$': {
+      id: '/api/devocionais/$'
+      path: '/api/devocionais/$'
+      fullPath: '/api/devocionais/$'
+      preLoaderRoute: typeof ApiDevocionaisSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/devocionais/$slug': {
+      id: '/api/devocionais/$slug'
+      path: '/api/devocionais/$slug'
+      fullPath: '/api/devocionais/$slug'
+      preLoaderRoute: typeof ApiDevocionaisSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/avisos/$id': {
@@ -859,10 +979,23 @@ const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
   DashboardRouteChildren,
 )
 
+interface DevocionaisRouteChildren {
+  DevocionaisSlugRoute: typeof DevocionaisSlugRoute
+}
+
+const DevocionaisRouteChildren: DevocionaisRouteChildren = {
+  DevocionaisSlugRoute: DevocionaisSlugRoute,
+}
+
+const DevocionaisRouteWithChildren = DevocionaisRoute._addFileChildren(
+  DevocionaisRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConfirmarEmailRoute: ConfirmarEmailRoute,
   DashboardRoute: DashboardRouteWithChildren,
+  DevocionaisRoute: DevocionaisRouteWithChildren,
   LoginRoute: LoginRoute,
   RecuperarSenhaRoute: RecuperarSenhaRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
@@ -881,6 +1014,10 @@ const rootRouteChildren: RootRouteChildren = {
   NossaIgrejaIndexRoute: NossaIgrejaIndexRoute,
   PequenosGruposIndexRoute: PequenosGruposIndexRoute,
   ServicosMembrosIndexRoute: ServicosMembrosIndexRoute,
+  AgendaEventIdOriginalDateRoute: AgendaEventIdOriginalDateRoute,
+  ApiDevocionaisSplatRoute: ApiDevocionaisSplatRoute,
+  ApiDevocionaisSlugRoute: ApiDevocionaisSlugRoute,
+  ApiDevocionaisIndexRoute: ApiDevocionaisIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

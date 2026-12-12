@@ -1,5 +1,6 @@
-// @ts-nocheck
-import { createFileRoute } from "@tanstack/react-router";
+import { displayTime, weekdays } from "@/features/agenda/published";
+import { churchAddress } from "@/lib/church-info";
+import { createFileRoute, Link, useLoaderData, useHydrated } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import {
@@ -14,14 +15,36 @@ export const Route = createFileRoute("/faq/")({
 });
 
 function FAQPage() {
+  const { schedule } = useLoaderData({ from: "__root__" });
+  const hydrated = useHydrated();
   const faqs = [
     {
       q: "Qual o horário dos cultos?",
-      a: "Nossos cultos acontecem todos os domingos às 10h (matutino) e às 18h (vespertino). Às 11h30, temos a Escola de Vida (EDV) para todas as idades.",
+      a: schedule?.length ? (
+        <ul className="list-inside list-disc">
+          {schedule.map((entry) => (
+            <li key={entry.id}>
+              {entry.title} · {weekdays[entry.weekday]} · {displayTime(entry.time)}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Link to="/agenda" className="underline">
+          Consultar horários na Agenda
+        </Link>
+      ),
     },
     {
       q: "Onde a igreja está localizada?",
-      a: "Estamos localizados na Rua Exemplo, 123, no Centro de São Paulo, próximo ao metrô. Você pode ver o mapa detalhado em nossa página de Contato ou no rodapé do site.",
+      a: (
+        <>
+          Estamos localizados na {churchAddress}. Veja o mapa na página de{" "}
+          <Link to="/contato" className="underline">
+            Contato
+          </Link>
+          .
+        </>
+      ),
     },
     {
       q: "Como posso me tornar membro?",
@@ -39,9 +62,9 @@ function FAQPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader />
+      <SiteHeader skipToContent />
 
-      <main className="mx-auto max-w-3xl px-4 py-12 md:px-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-4 py-12 md:px-8">
         <h1 className="font-serif text-4xl font-bold mb-4 text-primary text-center">
           Perguntas Frequentes
         </h1>
@@ -52,7 +75,10 @@ function FAQPage() {
         <Accordion type="single" collapsible className="w-full">
           {faqs.map((faq, i) => (
             <AccordionItem key={i} value={`item-${i}`}>
-              <AccordionTrigger className="text-left font-serif text-lg py-6 hover:text-accent transition-colors">
+              <AccordionTrigger
+                disabled={!hydrated}
+                className="text-left font-serif text-lg py-6 hover:text-accent transition-colors"
+              >
                 {faq.q}
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground leading-relaxed text-base pb-6">
@@ -67,9 +93,9 @@ function FAQPage() {
           <p className="text-muted-foreground mb-6">
             Se você não encontrou o que procurava, entre em contato conosco.
           </p>
-          <a href="/contato" className="text-accent font-bold underline">
-            Enviar uma mensagem
-          </a>
+          <Link to="/contato" className="text-accent font-bold underline">
+            Contato institucional
+          </Link>
         </div>
       </main>
 

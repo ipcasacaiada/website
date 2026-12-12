@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { IPCCCrest } from "@/components/IPCCCrest";
+import { IPCCBrand } from "@/components/IPCCBrand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -129,23 +129,20 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen md:grid-cols-2">
       {/* Lado institucional */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground md:flex">
-        <Link to="/" className="flex items-center gap-3">
-          <IPCCCrest className="h-10 w-10" variant="sand" />
-          <div className="leading-tight">
-            <p className="font-serif text-base font-bold">IP Casa Caiada</p>
-            <p className="text-[10px] uppercase tracking-[0.18em] opacity-70">
-              Igreja Presbiteriana de Casa Caiada
-            </p>
-          </div>
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-navy p-12 text-white [--ring:var(--sand)] md:flex">
+        <Link
+          to="/"
+          className="w-fit rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sand"
+        >
+          <IPCCBrand background="dark" className="w-44" />
         </Link>
 
         <div>
-          <IPCCCrest className="mb-8 h-44 w-44 opacity-30" variant="sand" />
+          <IPCCBrand layout="seal" background="dark" decorative className="mb-8 w-40 opacity-70" />
           <blockquote className="font-serif text-2xl italic leading-snug">
             “Confia ao Senhor as tuas obras, e teus pensamentos serão estabelecidos.”
           </blockquote>
-          <p className="mt-3 text-xs uppercase tracking-widest text-accent">Provérbios 16:3</p>
+          <p className="mt-3 text-xs uppercase tracking-widest text-sand">Provérbios 16:3</p>
         </div>
 
         <p className="text-[11px] uppercase tracking-[0.25em] opacity-60">Soli · Deo · Gloria</p>
@@ -156,10 +153,9 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         <div className="w-full max-w-sm">
           <Link
             to="/"
-            className="mb-8 inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-accent md:hidden"
+            className="mb-8 inline-flex rounded-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:hidden"
           >
-            <IPCCCrest className="h-7 w-7" variant="navy" />
-            <span className="font-serif font-bold text-primary">IP Casa Caiada</span>
+            <IPCCBrand layout="compact" className="w-[76px]" />
           </Link>
           {children}
         </div>

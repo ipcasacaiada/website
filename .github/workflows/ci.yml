@@ -35,6 +35,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Test public site against local D1
+        run: npm run test:public
+
       - name: Validate Worker bundle
         run: npx cf deploy --dry-run --prebuilt
 
