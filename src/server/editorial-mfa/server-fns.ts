@@ -9,9 +9,21 @@ import {
   startEditorialMfaEnrollment,
   verifyEditorialMfa,
   type EditorialMfaEnrollmentResult,
+  type EditorialMfaScope,
   type EditorialMfaStatus,
   type EditorialMfaVerifyResult,
 } from "./core";
+
+const scopeSchema = z.enum(["bulletins", "pastoral"]);
+
+const optionalScopeInputSchema = z
+  .object({
+    scope: scopeSchema.optional(),
+  })
+  .optional()
+  .transform((value): { scope: EditorialMfaScope } => ({
+    scope: value?.scope ?? "bulletins",
+  }));
 
 const verifyCodeSchema = z.object({
   code: z
@@ -20,6 +32,7 @@ const verifyCodeSchema = z.object({
     .refine((value) => /^\d{6}$/.test(value), {
       message: "Informe o código de 6 dígitos do autenticador.",
     }),
+  scope: scopeSchema.optional().default("bulletins"),
 });
 
 function setNoStore(): void {
@@ -30,26 +43,39 @@ function getEncryptionKey(): string | undefined {
   return env.EDITORIAL_MFA_ENCRYPTION_KEY;
 }
 
-export const getEditorialMfaState = createServerFn({ method: "GET" }).handler(
-  async (): Promise<EditorialMfaStatus> => {
+export const getEditorialMfaState = createServerFn({ method: "GET" })
+  .validator((data: unknown) => optionalScopeInputSchema.parse(data))
+  .handler(async ({ data }): Promise<EditorialMfaStatus> => {
     setNoStore();
     const session = await readActiveSession();
-    return getEditorialMfaStatus(getDb(), session, getEncryptionKey());
-  },
-);
+    return getEditorialMfaStatus(getDb(), session, getEncryptionKey(), Date.now(), data.scope);
+  });
 
-export const beginEditorialMfaEnrollment = createServerFn({ method: "POST" }).handler(
-  async (): Promise<EditorialMfaEnrollmentResult> => {
+export const beginEditorialMfaEnrollment = createServerFn({ method: "POST" })
+  .validator((data: unknown) => optionalScopeInputSchema.parse(data))
+  .handler(async ({ data }): Promise<EditorialMfaEnrollmentResult> => {
     setNoStore();
     const session = await readActiveSession();
-    return startEditorialMfaEnrollment(getDb(), session, getEncryptionKey());
-  },
-);
+    return startEditorialMfaEnrollment(
+      getDb(),
+      session,
+      getEncryptionKey(),
+      Date.now(),
+      data.scope,
+    );
+  });
 
 export const verifyEditorialMfaCode = createServerFn({ method: "POST" })
   .validator((data: unknown) => verifyCodeSchema.parse(data))
   .handler(async ({ data }): Promise<EditorialMfaVerifyResult> => {
     setNoStore();
     const session = await readActiveSession();
-    return verifyEditorialMfa(getDb(), session, getEncryptionKey(), data.code);
+    return verifyEditorialMfa(
+      getDb(),
+      session,
+      getEncryptionKey(),
+      data.code,
+      Date.now(),
+      data.scope,
+    );
   });

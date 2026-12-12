@@ -21,6 +21,14 @@ export const EDITORIAL_MFA_MAX_FAILED_ATTEMPTS = 5;
 export const EDITORIAL_MFA_ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 export const EDITORIAL_MFA_LOCKOUT_MS = 15 * 60 * 1000;
 
+export type EditorialMfaScope = "bulletins" | "pastoral";
+
+export interface PastoralEditorialCapabilities {
+  canEdit: true;
+  canPublish: boolean;
+  canWithdraw: boolean;
+}
+
 export type EditorialMfaStatus =
   | { status: "unauthenticated" }
   | { status: "not_eligible" }
@@ -31,6 +39,15 @@ export type EditorialMfaStatus =
 
 export type BulletinEditorAccessCheck =
   | { ok: true; userId: string }
+  | {
+      ok: false;
+      status: 401 | 403;
+      code: "unauthenticated" | "forbidden" | "mfa_required" | "misconfigured";
+      message: string;
+    };
+
+export type PastoralEditorAccessCheck =
+  | { ok: true; userId: string; capabilities: PastoralEditorialCapabilities }
   | {
       ok: false;
       status: 401 | 403;
@@ -191,6 +208,76 @@ export async function isEligibleBulletinEditor(db: D1Database, userId: string): 
   return row?.allowed === 1;
 }
 
+/**
+ * Regra pastoral efetiva para editores de devocionais e estudos (espelhada de ipcc_cms.permissions / 0024 + 0038):
+ * - Conta ativa com e-mail confirmado e perfil ativo.
+ * - Papel global (scope_type IS NULL AND scope_id IS NULL, active = 1):
+ *   - `admin` ou `pastor`: pode editar, publicar e retirar todos os textos pastorais.
+ *   - `elder` (presbítero): pode criar e editar apenas os próprios rascunhos/itens (nunca publicar/retirar e continua proibido de Boletins).
+ * - `communication` (mesmo com designação institucional ativa) NÃO recebe privilégios pastorais.
+ * - Nega por padrão todos os demais papéis (`deacon`, `member`, `visitor`, papéis com escopo, etc.).
+ */
+export async function getPastoralEditorCapabilities(
+  db: D1Database,
+  userId: string,
+): Promise<PastoralEditorialCapabilities | null> {
+  const row = await db
+    .prepare(
+      `SELECT
+         EXISTS (
+           SELECT 1
+           FROM user_roles ur
+           WHERE ur.user_id = u.id
+             AND ur.active = 1
+             AND ur.scope_type IS NULL
+             AND ur.scope_id IS NULL
+             AND ur.role IN ('admin', 'pastor')
+         ) AS is_publisher,
+         EXISTS (
+           SELECT 1
+           FROM user_roles ur
+           WHERE ur.user_id = u.id
+             AND ur.active = 1
+             AND ur.scope_type IS NULL
+             AND ur.scope_id IS NULL
+             AND ur.role = 'elder'
+         ) AS is_elder
+       FROM users u
+       JOIN profiles p ON p.id = u.id
+       WHERE u.id = ?
+         AND u.active = 1
+         AND u.email_verified_at IS NOT NULL
+         AND p.active = 1
+       LIMIT 1`,
+    )
+    .bind(userId)
+    .first<{ is_publisher: number; is_elder: number }>();
+
+  if (!row) return null;
+  if (row.is_publisher === 1) {
+    return { canEdit: true, canPublish: true, canWithdraw: true };
+  }
+  if (row.is_elder === 1) {
+    return { canEdit: true, canPublish: false, canWithdraw: false };
+  }
+  return null;
+}
+
+export async function isEligiblePastoralEditor(db: D1Database, userId: string): Promise<boolean> {
+  return (await getPastoralEditorCapabilities(db, userId)) !== null;
+}
+
+export async function isEligibleEditorialScope(
+  db: D1Database,
+  userId: string,
+  scope: EditorialMfaScope,
+): Promise<boolean> {
+  if (scope === "pastoral") {
+    return isEligiblePastoralEditor(db, userId);
+  }
+  return isEligibleBulletinEditor(db, userId);
+}
+
 async function readActiveLockout(
   db: D1Database,
   userId: string,
@@ -324,11 +411,69 @@ export async function checkBulletinEditorAccess(
   return { ok: true, userId: session.userId };
 }
 
+export async function checkPastoralEditorAccess(
+  db: D1Database,
+  session: ActiveSessionContext | null,
+  encryptionKey: string | undefined,
+  nowMs = Date.now(),
+): Promise<PastoralEditorAccessCheck> {
+  if (!session) {
+    return {
+      ok: false,
+      status: 401,
+      code: "unauthenticated",
+      message: "Autenticação obrigatória.",
+    };
+  }
+
+  const liveSession = await readLiveSessionRow(db, session, nowMs);
+  if (!liveSession) {
+    return {
+      ok: false,
+      status: 401,
+      code: "unauthenticated",
+      message: "Sessão inválida ou expirada.",
+    };
+  }
+
+  const capabilities = await getPastoralEditorCapabilities(db, session.userId);
+  if (!capabilities) {
+    return {
+      ok: false,
+      status: 403,
+      code: "forbidden",
+      message: "Sem permissão para editar devocionais e estudos.",
+    };
+  }
+
+  if (!isEncryptionKeyConfigured(encryptionKey)) {
+    return {
+      ok: false,
+      status: 403,
+      code: "misconfigured",
+      message: "Verificação editorial em duas etapas indisponível.",
+    };
+  }
+
+  const mfaSession = await readVerifiedMfaSession(db, session.tokenHash, session.userId, nowMs);
+  if (!mfaSession) {
+    return {
+      ok: false,
+      status: 403,
+      code: "mfa_required",
+      message: "Confirmação em duas etapas obrigatória para esta sessão.",
+    };
+  }
+
+  return { ok: true, userId: session.userId, capabilities };
+}
+
 export async function getEditorialMfaStatus(
   db: D1Database,
   session: ActiveSessionContext | null,
   encryptionKey: string | undefined,
   nowMs = Date.now(),
+  scope: EditorialMfaScope = "bulletins",
 ): Promise<EditorialMfaStatus> {
   if (!session) {
     return { status: "unauthenticated" };
@@ -339,7 +484,7 @@ export async function getEditorialMfaStatus(
     return { status: "unauthenticated" };
   }
 
-  const eligible = await isEligibleBulletinEditor(db, session.userId);
+  const eligible = await isEligibleEditorialScope(db, session.userId, scope);
   if (!eligible) {
     return { status: "not_eligible" };
   }
@@ -384,6 +529,7 @@ export async function startEditorialMfaEnrollment(
   session: ActiveSessionContext | null,
   encryptionKey: string | undefined,
   nowMs = Date.now(),
+  scope: EditorialMfaScope = "bulletins",
 ): Promise<EditorialMfaEnrollmentResult> {
   if (!session) {
     return {
@@ -402,7 +548,7 @@ export async function startEditorialMfaEnrollment(
     };
   }
 
-  const eligible = await isEligibleBulletinEditor(db, session.userId);
+  const eligible = await isEligibleEditorialScope(db, session.userId, scope);
   if (!eligible) {
     return {
       ok: false,
@@ -497,9 +643,9 @@ export async function startEditorialMfaEnrollment(
     db
       .prepare(
         `INSERT INTO audit_logs (actor_id, action, entity_type, entity_id, metadata)
-         VALUES (?, 'editorial_mfa.enrollment_started', 'editorial_mfa', ?, '{}')`,
+         VALUES (?, 'editorial_mfa.enrollment_started', 'editorial_mfa', ?, ?)`,
       )
-      .bind(session.userId, factorId),
+      .bind(session.userId, factorId, JSON.stringify({ scope })),
   ]);
 
   const otpauthUri = buildOtpAuthUri({
@@ -526,6 +672,7 @@ export async function verifyEditorialMfa(
   encryptionKey: string | undefined,
   code: string,
   nowMs = Date.now(),
+  scope: EditorialMfaScope = "bulletins",
 ): Promise<EditorialMfaVerifyResult> {
   if (!session) {
     return {
@@ -544,7 +691,7 @@ export async function verifyEditorialMfa(
     };
   }
 
-  const eligible = await isEligibleBulletinEditor(db, session.userId);
+  const eligible = await isEligibleEditorialScope(db, session.userId, scope);
   if (!eligible) {
     return {
       ok: false,
@@ -756,7 +903,7 @@ export async function verifyEditorialMfa(
         session.userId,
         enrolledNow ? "editorial_mfa.enrolled" : "editorial_mfa.session_confirmed",
         factor.id,
-        JSON.stringify({ expiresAt }),
+        JSON.stringify({ expiresAt, scope }),
       ),
   ]);
 

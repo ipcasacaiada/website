@@ -5,12 +5,29 @@
  */
 
 export type PastoralKind = "editorial" | "devocional" | "estudo";
+export type PastoralStatus = "draft" | "published" | "withdrawn";
 
 export type ContentBlock =
   | { id: string; type: "paragraph"; text: string }
   | { id: string; type: "heading"; level: 2 | 3; text: string }
   | { id: string; type: "list"; ordered: boolean; items: string[] }
   | { id: string; type: "link"; text: string; href: string };
+
+export interface DevotionalPermissions {
+  canEdit: boolean;
+  canPublish: boolean;
+  canWithdraw: boolean;
+}
+
+export interface DevotionalDraftFields {
+  kind: PastoralKind;
+  title: string;
+  summary: string;
+  authorDisplayName: string;
+  bodyBlocks: ContentBlock[];
+  /** Gancho estrutural para mídia futura; esta fatia aceita apenas lista vazia. */
+  attachments: readonly [];
+}
 
 export interface PublicDevotionalSummary {
   id: string;
@@ -28,13 +45,65 @@ export interface PublicDevotionalDocument extends PublicDevotionalSummary {
   attachments: readonly [];
 }
 
+export interface EditorDevotionalEntry {
+  id: string;
+  slug: string;
+  kind: PastoralKind;
+  status: PastoralStatus;
+  revision: number;
+  workingVersion: number;
+  publishedVersion: number | null;
+  publicationRevision: number | null;
+  publishedAt: string | null;
+  updatedAt: string;
+  title: string;
+  summary: string;
+  authorDisplayName: string;
+  hasUnpublishedChanges: boolean;
+  permissions: DevotionalPermissions;
+}
+
+export interface EditorDevotionalDocument {
+  id: string;
+  slug: string;
+  kind: PastoralKind;
+  status: PastoralStatus;
+  revision: number;
+  workingVersion: number;
+  publishedVersion: number | null;
+  publicationRevision: number | null;
+  publishedAt: string | null;
+  updatedAt: string;
+  hasUnpublishedChanges: boolean;
+  draft: DevotionalDraftFields;
+  publishedSnapshot: {
+    title: string;
+    summary: string;
+    authorDisplayName: string;
+    publishedAt: string;
+    publicationRevision: number;
+  } | null;
+  permissions: DevotionalPermissions;
+}
+
+export const PASTORAL_KINDS: readonly PastoralKind[] = ["devocional", "estudo", "editorial"];
+
 export const PASTORAL_KIND_LABELS: Record<PastoralKind, string> = {
   editorial: "Editorial",
   devocional: "Devocional",
   estudo: "Estudo",
 };
 
+export const PASTORAL_STATUS_LABELS: Record<PastoralStatus, string> = {
+  draft: "Rascunho",
+  published: "Publicado",
+  withdrawn: "Retirado",
+};
+
 export const DEVOTIONAL_LIMITS = Object.freeze({
+  title: 180,
+  summary: 600,
+  author: 120,
   blocks: 200,
   listItems: 100,
   blockText: 10_000,
@@ -135,6 +204,13 @@ function parseControlledText(
     invalid(`Campo obrigatório: ${field}.`);
   }
   return result;
+}
+
+export function parseRevision(value: unknown, field = "expectedRevision", minimum = 0): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < minimum) {
+    invalid(`Campo inválido: ${field}.`);
+  }
+  return value;
 }
 
 /** Allowlist conservadora espelhada de @cms/validation e 0024: HTTPS absoluto ou caminho interno iniciado por uma '/'. */
@@ -276,6 +352,90 @@ export function parseBodyBlocks(value: unknown): ContentBlock[] {
   });
 }
 
+export function parseDraftFields(input: unknown): DevotionalDraftFields {
+  const raw = plainObject(
+    input,
+    ["kind", "title", "summary", "authorDisplayName", "bodyBlocks", "attachments"],
+    "draft",
+  );
+  if (!isPastoralKind(raw.kind)) {
+    invalid("Tipo de publicação pastoral inválido.");
+  }
+  if (raw.attachments !== undefined) {
+    if (!Array.isArray(raw.attachments) || raw.attachments.length !== 0) {
+      invalid("Esta etapa aceita somente conteúdo textual, sem anexos.");
+    }
+  }
+  return {
+    kind: raw.kind,
+    title: parseControlledText(raw.title, DEVOTIONAL_LIMITS.title, "title", true, true),
+    summary: parseControlledText(raw.summary, DEVOTIONAL_LIMITS.summary, "summary", false, true),
+    authorDisplayName: parseControlledText(
+      raw.authorDisplayName,
+      DEVOTIONAL_LIMITS.author,
+      "authorDisplayName",
+      true,
+      true,
+    ),
+    bodyBlocks: parseBodyBlocks(raw.bodyBlocks),
+    attachments: [],
+  };
+}
+
+export function hasBodyText(blocks: readonly ContentBlock[]): boolean {
+  return blocks.some((block) =>
+    block.type === "list"
+      ? block.items.some((item) => item.trim().length > 0)
+      : block.text.trim().length > 0,
+  );
+}
+
+export function newEmptyDraft(kind: PastoralKind = "devocional"): DevotionalDraftFields {
+  return {
+    kind,
+    title: "",
+    summary: "",
+    authorDisplayName: "",
+    bodyBlocks: [{ id: crypto.randomUUID(), type: "paragraph", text: "" }],
+    attachments: [],
+  };
+}
+
+export function validateDraftForEditor(draft: DevotionalDraftFields): string[] {
+  const issues: string[] = [];
+  if (!draft.title.trim()) {
+    issues.push("Informe o título antes de salvar.");
+  } else if (draft.title.length > DEVOTIONAL_LIMITS.title) {
+    issues.push(`O título pode ter até ${DEVOTIONAL_LIMITS.title} caracteres.`);
+  }
+  if (!draft.authorDisplayName.trim()) {
+    issues.push("Informe a autoria exibida antes de salvar.");
+  } else if (draft.authorDisplayName.length > DEVOTIONAL_LIMITS.author) {
+    issues.push(`A autoria pode ter até ${DEVOTIONAL_LIMITS.author} caracteres.`);
+  }
+  if (!draft.summary.trim()) {
+    issues.push("Informe o resumo antes de salvar.");
+  } else if (draft.summary.length > DEVOTIONAL_LIMITS.summary) {
+    issues.push(`O resumo pode ter até ${DEVOTIONAL_LIMITS.summary} caracteres.`);
+  }
+  if (!hasBodyText(draft.bodyBlocks)) {
+    issues.push("Escreva o texto completo antes de salvar.");
+  }
+  draft.bodyBlocks.forEach((block, index) => {
+    if (block.type === "link") {
+      if (!block.text.trim()) {
+        issues.push(`Informe o texto do link no trecho ${index + 1}.`);
+      }
+      if (!safeTextLink(block.href)) {
+        issues.push(
+          `Confira o endereço do link no trecho ${index + 1}: use HTTPS ou um caminho interno seguro iniciado por /.`,
+        );
+      }
+    }
+  });
+  return issues;
+}
+
 export function formatRecifeDate(value: string | null): string {
   if (!value) return "Ainda não publicado";
   return new Intl.DateTimeFormat("pt-BR", {
@@ -301,4 +461,10 @@ export function formatPeriodLabel(monthKey: string): string {
   const monthIndex = Number(monthKey.slice(5, 7)) - 1;
   const year = monthKey.slice(0, 4);
   return `${PORTUGUESE_MONTHS[monthIndex]} de ${year}`;
+}
+
+export function editorialGateCode(body: unknown): "mfa_required" | "misconfigured" | null {
+  if (typeof body !== "object" || body === null || !("code" in body)) return null;
+  const code = (body as { code: unknown }).code;
+  return code === "mfa_required" || code === "misconfigured" ? code : null;
 }
