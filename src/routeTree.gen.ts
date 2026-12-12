@@ -35,6 +35,8 @@ import { Route as DashboardMinisteriosRouteImport } from './routes/dashboard/min
 import { Route as DashboardMissoesRouteImport } from './routes/dashboard/missoes'
 import { Route as DashboardPastoralRouteImport } from './routes/dashboard/pastoral'
 import { Route as DashboardPequenosGruposRouteImport } from './routes/dashboard/pequenos-grupos'
+import { Route as DashboardRecadastroRouteImport } from './routes/dashboard/recadastro'
+import { Route as DashboardRecadastrosRouteImport } from './routes/dashboard/recadastros'
 import { Route as DashboardRelatoriosRouteImport } from './routes/dashboard/relatorios'
 import { Route as DashboardSolicitacoesRouteImport } from './routes/dashboard/solicitacoes'
 import { Route as DevocionaisSlugRouteImport } from './routes/devocionais.$slug'
@@ -61,6 +63,8 @@ import { Route as ApiGabineteAccessRouteImport } from './routes/api/gabinete/acc
 import { Route as ApiGabineteAccountsRouteImport } from './routes/api/gabinete/accounts'
 import { Route as ApiGabineteAvisosRouteImport } from './routes/api/gabinete/avisos'
 import { Route as ApiGabinetePolicyRouteImport } from './routes/api/gabinete/policy'
+import { Route as ApiRecadastroSplatRouteImport } from './routes/api/recadastro/$'
+import { Route as ApiRecadastroNoticesRouteImport } from './routes/api/recadastro/notices'
 import { Route as DashboardAvisosIdRouteImport } from './routes/dashboard/avisos.$id'
 import { Route as DashboardMinhasSolicitacoesIdRouteImport } from './routes/dashboard/minhas-solicitacoes.$id'
 import { Route as DashboardSolicitacaoIdRouteImport } from './routes/dashboard/solicitacao.$id'
@@ -72,9 +76,26 @@ import { Route as ApiDevocionaisEditorIdRouteImport } from './routes/api/devocio
 import { Route as ApiGabineteBookingsIndexRouteImport } from './routes/api/gabinete/bookings/index'
 import { Route as ApiGabineteSlotsIndexRouteImport } from './routes/api/gabinete/slots/index'
 import { Route as ApiGabineteSlotsSlotIdRouteImport } from './routes/api/gabinete/slots/$slotId'
+import { Route as ApiRecadastroMeIndexRouteImport } from './routes/api/recadastro/me/index'
+import { Route as ApiRecadastroMeDraftRouteImport } from './routes/api/recadastro/me/draft'
+import { Route as ApiRecadastroMeOfficialRouteImport } from './routes/api/recadastro/me/official'
+import { Route as ApiRecadastroMeSubmitRouteImport } from './routes/api/recadastro/me/submit'
+import { Route as ApiRecadastroPastoralAccessRouteImport } from './routes/api/recadastro/pastoral/access'
+import { Route as ApiRecadastroPastoralAssigneesRouteImport } from './routes/api/recadastro/pastoral/assignees'
+import { Route as ApiRecadastroPastoralHistoryRouteImport } from './routes/api/recadastro/pastoral/history'
+import { Route as ApiRecadastroPastoralQueueRouteImport } from './routes/api/recadastro/pastoral/queue'
 import { Route as ApiBoletinsEditorIdFileIdRouteImport } from './routes/api/boletins/editor/$id.$fileId'
 import { Route as ApiGabineteBookingsBookingIdIndexRouteImport } from './routes/api/gabinete/bookings/$bookingId/index'
 import { Route as ApiGabineteBookingsBookingIdNotesRouteImport } from './routes/api/gabinete/bookings/$bookingId/notes'
+import { Route as ApiRecadastroPastoralPersonsIndexRouteImport } from './routes/api/recadastro/pastoral/persons/index'
+import { Route as ApiRecadastroPastoralDeclarationsDeclarationIdIndexRouteImport } from './routes/api/recadastro/pastoral/declarations/$declarationId/index'
+import { Route as ApiRecadastroPastoralDeclarationsDeclarationIdAssignRouteImport } from './routes/api/recadastro/pastoral/declarations/$declarationId/assign'
+import { Route as ApiRecadastroPastoralDeclarationsDeclarationIdConcludeRouteImport } from './routes/api/recadastro/pastoral/declarations/$declarationId/conclude'
+import { Route as ApiRecadastroPastoralDeclarationsDeclarationIdPendingRouteImport } from './routes/api/recadastro/pastoral/declarations/$declarationId/pending'
+import { Route as ApiRecadastroPastoralDeclarationsDeclarationIdReopenRouteImport } from './routes/api/recadastro/pastoral/declarations/$declarationId/reopen'
+import { Route as ApiRecadastroPastoralDeclarationsDeclarationIdSnapshotRouteImport } from './routes/api/recadastro/pastoral/declarations/$declarationId/snapshot'
+import { Route as ApiRecadastroPastoralDeclarationsDeclarationIdStateRouteImport } from './routes/api/recadastro/pastoral/declarations/$declarationId/state'
+import { Route as ApiRecadastroPastoralPersonsPersonIdMembershipRouteImport } from './routes/api/recadastro/pastoral/persons/$personId/membership'
 import { Route as CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRouteImport } from './routes/cms-files/$itemId.$attachmentId.published.$revision.$disposition'
 
 const IndexRoute = IndexRouteImport.update({
@@ -208,6 +229,16 @@ const DashboardPequenosGruposRoute = DashboardPequenosGruposRouteImport.update({
   path: '/pequenos-grupos',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardRecadastroRoute = DashboardRecadastroRouteImport.update({
+  id: '/recadastro',
+  path: '/recadastro',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardRecadastrosRoute = DashboardRecadastrosRouteImport.update({
+  id: '/recadastros',
+  path: '/recadastros',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardRelatoriosRoute = DashboardRelatoriosRouteImport.update({
   id: '/relatorios',
   path: '/relatorios',
@@ -339,6 +370,16 @@ const ApiGabinetePolicyRoute = ApiGabinetePolicyRouteImport.update({
   path: '/api/gabinete/policy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRecadastroSplatRoute = ApiRecadastroSplatRouteImport.update({
+  id: '/api/recadastro/$',
+  path: '/api/recadastro/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRecadastroNoticesRoute = ApiRecadastroNoticesRouteImport.update({
+  id: '/api/recadastro/notices',
+  path: '/api/recadastro/notices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardAvisosIdRoute = DashboardAvisosIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -398,6 +439,50 @@ const ApiGabineteSlotsSlotIdRoute = ApiGabineteSlotsSlotIdRouteImport.update({
   path: '/api/gabinete/slots/$slotId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRecadastroMeIndexRoute = ApiRecadastroMeIndexRouteImport.update({
+  id: '/api/recadastro/me/',
+  path: '/api/recadastro/me/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRecadastroMeDraftRoute = ApiRecadastroMeDraftRouteImport.update({
+  id: '/api/recadastro/me/draft',
+  path: '/api/recadastro/me/draft',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRecadastroMeOfficialRoute = ApiRecadastroMeOfficialRouteImport.update({
+  id: '/api/recadastro/me/official',
+  path: '/api/recadastro/me/official',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRecadastroMeSubmitRoute = ApiRecadastroMeSubmitRouteImport.update({
+  id: '/api/recadastro/me/submit',
+  path: '/api/recadastro/me/submit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRecadastroPastoralAccessRoute =
+  ApiRecadastroPastoralAccessRouteImport.update({
+    id: '/api/recadastro/pastoral/access',
+    path: '/api/recadastro/pastoral/access',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRecadastroPastoralAssigneesRoute =
+  ApiRecadastroPastoralAssigneesRouteImport.update({
+    id: '/api/recadastro/pastoral/assignees',
+    path: '/api/recadastro/pastoral/assignees',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRecadastroPastoralHistoryRoute =
+  ApiRecadastroPastoralHistoryRouteImport.update({
+    id: '/api/recadastro/pastoral/history',
+    path: '/api/recadastro/pastoral/history',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRecadastroPastoralQueueRoute =
+  ApiRecadastroPastoralQueueRouteImport.update({
+    id: '/api/recadastro/pastoral/queue',
+    path: '/api/recadastro/pastoral/queue',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiBoletinsEditorIdFileIdRoute =
   ApiBoletinsEditorIdFileIdRouteImport.update({
     id: '/api/boletins/editor/$id/$fileId',
@@ -414,6 +499,60 @@ const ApiGabineteBookingsBookingIdNotesRoute =
   ApiGabineteBookingsBookingIdNotesRouteImport.update({
     id: '/api/gabinete/bookings/$bookingId/notes',
     path: '/api/gabinete/bookings/$bookingId/notes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRecadastroPastoralPersonsIndexRoute =
+  ApiRecadastroPastoralPersonsIndexRouteImport.update({
+    id: '/api/recadastro/pastoral/persons/',
+    path: '/api/recadastro/pastoral/persons/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRecadastroPastoralDeclarationsDeclarationIdIndexRoute =
+  ApiRecadastroPastoralDeclarationsDeclarationIdIndexRouteImport.update({
+    id: '/api/recadastro/pastoral/declarations/$declarationId/',
+    path: '/api/recadastro/pastoral/declarations/$declarationId/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRecadastroPastoralDeclarationsDeclarationIdAssignRoute =
+  ApiRecadastroPastoralDeclarationsDeclarationIdAssignRouteImport.update({
+    id: '/api/recadastro/pastoral/declarations/$declarationId/assign',
+    path: '/api/recadastro/pastoral/declarations/$declarationId/assign',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRecadastroPastoralDeclarationsDeclarationIdConcludeRoute =
+  ApiRecadastroPastoralDeclarationsDeclarationIdConcludeRouteImport.update({
+    id: '/api/recadastro/pastoral/declarations/$declarationId/conclude',
+    path: '/api/recadastro/pastoral/declarations/$declarationId/conclude',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRecadastroPastoralDeclarationsDeclarationIdPendingRoute =
+  ApiRecadastroPastoralDeclarationsDeclarationIdPendingRouteImport.update({
+    id: '/api/recadastro/pastoral/declarations/$declarationId/pending',
+    path: '/api/recadastro/pastoral/declarations/$declarationId/pending',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRecadastroPastoralDeclarationsDeclarationIdReopenRoute =
+  ApiRecadastroPastoralDeclarationsDeclarationIdReopenRouteImport.update({
+    id: '/api/recadastro/pastoral/declarations/$declarationId/reopen',
+    path: '/api/recadastro/pastoral/declarations/$declarationId/reopen',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRecadastroPastoralDeclarationsDeclarationIdSnapshotRoute =
+  ApiRecadastroPastoralDeclarationsDeclarationIdSnapshotRouteImport.update({
+    id: '/api/recadastro/pastoral/declarations/$declarationId/snapshot',
+    path: '/api/recadastro/pastoral/declarations/$declarationId/snapshot',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRecadastroPastoralDeclarationsDeclarationIdStateRoute =
+  ApiRecadastroPastoralDeclarationsDeclarationIdStateRouteImport.update({
+    id: '/api/recadastro/pastoral/declarations/$declarationId/state',
+    path: '/api/recadastro/pastoral/declarations/$declarationId/state',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRecadastroPastoralPersonsPersonIdMembershipRoute =
+  ApiRecadastroPastoralPersonsPersonIdMembershipRouteImport.update({
+    id: '/api/recadastro/pastoral/persons/$personId/membership',
+    path: '/api/recadastro/pastoral/persons/$personId/membership',
     getParentRoute: () => rootRouteImport,
   } as any)
 const CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute =
@@ -446,6 +585,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/missoes': typeof DashboardMissoesRoute
   '/dashboard/pastoral': typeof DashboardPastoralRoute
   '/dashboard/pequenos-grupos': typeof DashboardPequenosGruposRoute
+  '/dashboard/recadastro': typeof DashboardRecadastroRoute
+  '/dashboard/recadastros': typeof DashboardRecadastrosRoute
   '/dashboard/relatorios': typeof DashboardRelatoriosRoute
   '/dashboard/solicitacoes': typeof DashboardSolicitacoesRouteWithChildren
   '/devocionais/$slug': typeof DevocionaisSlugRoute
@@ -474,6 +615,8 @@ export interface FileRoutesByFullPath {
   '/api/gabinete/accounts': typeof ApiGabineteAccountsRoute
   '/api/gabinete/avisos': typeof ApiGabineteAvisosRoute
   '/api/gabinete/policy': typeof ApiGabinetePolicyRoute
+  '/api/recadastro/$': typeof ApiRecadastroSplatRoute
+  '/api/recadastro/notices': typeof ApiRecadastroNoticesRoute
   '/dashboard/avisos/$id': typeof DashboardAvisosIdRoute
   '/dashboard/minhas-solicitacoes/$id': typeof DashboardMinhasSolicitacoesIdRoute
   '/dashboard/solicitacao/$id': typeof DashboardSolicitacaoIdRoute
@@ -483,14 +626,31 @@ export interface FileRoutesByFullPath {
   '/api/devocionais/': typeof ApiDevocionaisIndexRoute
   '/api/devocionais/editor/$id': typeof ApiDevocionaisEditorIdRoute
   '/api/gabinete/slots/$slotId': typeof ApiGabineteSlotsSlotIdRoute
+  '/api/recadastro/me/draft': typeof ApiRecadastroMeDraftRoute
+  '/api/recadastro/me/official': typeof ApiRecadastroMeOfficialRoute
+  '/api/recadastro/me/submit': typeof ApiRecadastroMeSubmitRoute
+  '/api/recadastro/pastoral/access': typeof ApiRecadastroPastoralAccessRoute
+  '/api/recadastro/pastoral/assignees': typeof ApiRecadastroPastoralAssigneesRoute
+  '/api/recadastro/pastoral/history': typeof ApiRecadastroPastoralHistoryRoute
+  '/api/recadastro/pastoral/queue': typeof ApiRecadastroPastoralQueueRoute
   '/api/boletins/editor/': typeof ApiBoletinsEditorIndexRoute
   '/api/devocionais/editor/': typeof ApiDevocionaisEditorIndexRoute
   '/api/gabinete/bookings/': typeof ApiGabineteBookingsIndexRoute
   '/api/gabinete/slots/': typeof ApiGabineteSlotsIndexRoute
+  '/api/recadastro/me/': typeof ApiRecadastroMeIndexRoute
   '/api/boletins/editor/$id/$fileId': typeof ApiBoletinsEditorIdFileIdRoute
   '/api/gabinete/bookings/$bookingId/notes': typeof ApiGabineteBookingsBookingIdNotesRoute
   '/api/gabinete/bookings/$bookingId/': typeof ApiGabineteBookingsBookingIdIndexRoute
+  '/api/recadastro/pastoral/persons/': typeof ApiRecadastroPastoralPersonsIndexRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/assign': typeof ApiRecadastroPastoralDeclarationsDeclarationIdAssignRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/conclude': typeof ApiRecadastroPastoralDeclarationsDeclarationIdConcludeRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/pending': typeof ApiRecadastroPastoralDeclarationsDeclarationIdPendingRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/reopen': typeof ApiRecadastroPastoralDeclarationsDeclarationIdReopenRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/snapshot': typeof ApiRecadastroPastoralDeclarationsDeclarationIdSnapshotRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/state': typeof ApiRecadastroPastoralDeclarationsDeclarationIdStateRoute
+  '/api/recadastro/pastoral/persons/$personId/membership': typeof ApiRecadastroPastoralPersonsPersonIdMembershipRoute
   '/cms-files/$itemId/$attachmentId/published/$revision/$disposition': typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/': typeof ApiRecadastroPastoralDeclarationsDeclarationIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -515,6 +675,8 @@ export interface FileRoutesByTo {
   '/dashboard/missoes': typeof DashboardMissoesRoute
   '/dashboard/pastoral': typeof DashboardPastoralRoute
   '/dashboard/pequenos-grupos': typeof DashboardPequenosGruposRoute
+  '/dashboard/recadastro': typeof DashboardRecadastroRoute
+  '/dashboard/recadastros': typeof DashboardRecadastrosRoute
   '/dashboard/relatorios': typeof DashboardRelatoriosRoute
   '/dashboard/solicitacoes': typeof DashboardSolicitacoesRouteWithChildren
   '/devocionais/$slug': typeof DevocionaisSlugRoute
@@ -543,6 +705,8 @@ export interface FileRoutesByTo {
   '/api/gabinete/accounts': typeof ApiGabineteAccountsRoute
   '/api/gabinete/avisos': typeof ApiGabineteAvisosRoute
   '/api/gabinete/policy': typeof ApiGabinetePolicyRoute
+  '/api/recadastro/$': typeof ApiRecadastroSplatRoute
+  '/api/recadastro/notices': typeof ApiRecadastroNoticesRoute
   '/dashboard/avisos/$id': typeof DashboardAvisosIdRoute
   '/dashboard/minhas-solicitacoes/$id': typeof DashboardMinhasSolicitacoesIdRoute
   '/dashboard/solicitacao/$id': typeof DashboardSolicitacaoIdRoute
@@ -552,14 +716,31 @@ export interface FileRoutesByTo {
   '/api/devocionais': typeof ApiDevocionaisIndexRoute
   '/api/devocionais/editor/$id': typeof ApiDevocionaisEditorIdRoute
   '/api/gabinete/slots/$slotId': typeof ApiGabineteSlotsSlotIdRoute
+  '/api/recadastro/me/draft': typeof ApiRecadastroMeDraftRoute
+  '/api/recadastro/me/official': typeof ApiRecadastroMeOfficialRoute
+  '/api/recadastro/me/submit': typeof ApiRecadastroMeSubmitRoute
+  '/api/recadastro/pastoral/access': typeof ApiRecadastroPastoralAccessRoute
+  '/api/recadastro/pastoral/assignees': typeof ApiRecadastroPastoralAssigneesRoute
+  '/api/recadastro/pastoral/history': typeof ApiRecadastroPastoralHistoryRoute
+  '/api/recadastro/pastoral/queue': typeof ApiRecadastroPastoralQueueRoute
   '/api/boletins/editor': typeof ApiBoletinsEditorIndexRoute
   '/api/devocionais/editor': typeof ApiDevocionaisEditorIndexRoute
   '/api/gabinete/bookings': typeof ApiGabineteBookingsIndexRoute
   '/api/gabinete/slots': typeof ApiGabineteSlotsIndexRoute
+  '/api/recadastro/me': typeof ApiRecadastroMeIndexRoute
   '/api/boletins/editor/$id/$fileId': typeof ApiBoletinsEditorIdFileIdRoute
   '/api/gabinete/bookings/$bookingId/notes': typeof ApiGabineteBookingsBookingIdNotesRoute
   '/api/gabinete/bookings/$bookingId': typeof ApiGabineteBookingsBookingIdIndexRoute
+  '/api/recadastro/pastoral/persons': typeof ApiRecadastroPastoralPersonsIndexRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/assign': typeof ApiRecadastroPastoralDeclarationsDeclarationIdAssignRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/conclude': typeof ApiRecadastroPastoralDeclarationsDeclarationIdConcludeRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/pending': typeof ApiRecadastroPastoralDeclarationsDeclarationIdPendingRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/reopen': typeof ApiRecadastroPastoralDeclarationsDeclarationIdReopenRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/snapshot': typeof ApiRecadastroPastoralDeclarationsDeclarationIdSnapshotRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/state': typeof ApiRecadastroPastoralDeclarationsDeclarationIdStateRoute
+  '/api/recadastro/pastoral/persons/$personId/membership': typeof ApiRecadastroPastoralPersonsPersonIdMembershipRoute
   '/cms-files/$itemId/$attachmentId/published/$revision/$disposition': typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute
+  '/api/recadastro/pastoral/declarations/$declarationId': typeof ApiRecadastroPastoralDeclarationsDeclarationIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -585,6 +766,8 @@ export interface FileRoutesById {
   '/dashboard/missoes': typeof DashboardMissoesRoute
   '/dashboard/pastoral': typeof DashboardPastoralRoute
   '/dashboard/pequenos-grupos': typeof DashboardPequenosGruposRoute
+  '/dashboard/recadastro': typeof DashboardRecadastroRoute
+  '/dashboard/recadastros': typeof DashboardRecadastrosRoute
   '/dashboard/relatorios': typeof DashboardRelatoriosRoute
   '/dashboard/solicitacoes': typeof DashboardSolicitacoesRouteWithChildren
   '/devocionais/$slug': typeof DevocionaisSlugRoute
@@ -613,6 +796,8 @@ export interface FileRoutesById {
   '/api/gabinete/accounts': typeof ApiGabineteAccountsRoute
   '/api/gabinete/avisos': typeof ApiGabineteAvisosRoute
   '/api/gabinete/policy': typeof ApiGabinetePolicyRoute
+  '/api/recadastro/$': typeof ApiRecadastroSplatRoute
+  '/api/recadastro/notices': typeof ApiRecadastroNoticesRoute
   '/dashboard/avisos/$id': typeof DashboardAvisosIdRoute
   '/dashboard/minhas-solicitacoes/$id': typeof DashboardMinhasSolicitacoesIdRoute
   '/dashboard/solicitacao/$id': typeof DashboardSolicitacaoIdRoute
@@ -622,14 +807,31 @@ export interface FileRoutesById {
   '/api/devocionais/': typeof ApiDevocionaisIndexRoute
   '/api/devocionais/editor/$id': typeof ApiDevocionaisEditorIdRoute
   '/api/gabinete/slots/$slotId': typeof ApiGabineteSlotsSlotIdRoute
+  '/api/recadastro/me/draft': typeof ApiRecadastroMeDraftRoute
+  '/api/recadastro/me/official': typeof ApiRecadastroMeOfficialRoute
+  '/api/recadastro/me/submit': typeof ApiRecadastroMeSubmitRoute
+  '/api/recadastro/pastoral/access': typeof ApiRecadastroPastoralAccessRoute
+  '/api/recadastro/pastoral/assignees': typeof ApiRecadastroPastoralAssigneesRoute
+  '/api/recadastro/pastoral/history': typeof ApiRecadastroPastoralHistoryRoute
+  '/api/recadastro/pastoral/queue': typeof ApiRecadastroPastoralQueueRoute
   '/api/boletins/editor/': typeof ApiBoletinsEditorIndexRoute
   '/api/devocionais/editor/': typeof ApiDevocionaisEditorIndexRoute
   '/api/gabinete/bookings/': typeof ApiGabineteBookingsIndexRoute
   '/api/gabinete/slots/': typeof ApiGabineteSlotsIndexRoute
+  '/api/recadastro/me/': typeof ApiRecadastroMeIndexRoute
   '/api/boletins/editor/$id/$fileId': typeof ApiBoletinsEditorIdFileIdRoute
   '/api/gabinete/bookings/$bookingId/notes': typeof ApiGabineteBookingsBookingIdNotesRoute
   '/api/gabinete/bookings/$bookingId/': typeof ApiGabineteBookingsBookingIdIndexRoute
+  '/api/recadastro/pastoral/persons/': typeof ApiRecadastroPastoralPersonsIndexRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/assign': typeof ApiRecadastroPastoralDeclarationsDeclarationIdAssignRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/conclude': typeof ApiRecadastroPastoralDeclarationsDeclarationIdConcludeRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/pending': typeof ApiRecadastroPastoralDeclarationsDeclarationIdPendingRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/reopen': typeof ApiRecadastroPastoralDeclarationsDeclarationIdReopenRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/snapshot': typeof ApiRecadastroPastoralDeclarationsDeclarationIdSnapshotRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/state': typeof ApiRecadastroPastoralDeclarationsDeclarationIdStateRoute
+  '/api/recadastro/pastoral/persons/$personId/membership': typeof ApiRecadastroPastoralPersonsPersonIdMembershipRoute
   '/cms-files/$itemId/$attachmentId/published/$revision/$disposition': typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute
+  '/api/recadastro/pastoral/declarations/$declarationId/': typeof ApiRecadastroPastoralDeclarationsDeclarationIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -656,6 +858,8 @@ export interface FileRouteTypes {
     | '/dashboard/missoes'
     | '/dashboard/pastoral'
     | '/dashboard/pequenos-grupos'
+    | '/dashboard/recadastro'
+    | '/dashboard/recadastros'
     | '/dashboard/relatorios'
     | '/dashboard/solicitacoes'
     | '/devocionais/$slug'
@@ -684,6 +888,8 @@ export interface FileRouteTypes {
     | '/api/gabinete/accounts'
     | '/api/gabinete/avisos'
     | '/api/gabinete/policy'
+    | '/api/recadastro/$'
+    | '/api/recadastro/notices'
     | '/dashboard/avisos/$id'
     | '/dashboard/minhas-solicitacoes/$id'
     | '/dashboard/solicitacao/$id'
@@ -693,14 +899,31 @@ export interface FileRouteTypes {
     | '/api/devocionais/'
     | '/api/devocionais/editor/$id'
     | '/api/gabinete/slots/$slotId'
+    | '/api/recadastro/me/draft'
+    | '/api/recadastro/me/official'
+    | '/api/recadastro/me/submit'
+    | '/api/recadastro/pastoral/access'
+    | '/api/recadastro/pastoral/assignees'
+    | '/api/recadastro/pastoral/history'
+    | '/api/recadastro/pastoral/queue'
     | '/api/boletins/editor/'
     | '/api/devocionais/editor/'
     | '/api/gabinete/bookings/'
     | '/api/gabinete/slots/'
+    | '/api/recadastro/me/'
     | '/api/boletins/editor/$id/$fileId'
     | '/api/gabinete/bookings/$bookingId/notes'
     | '/api/gabinete/bookings/$bookingId/'
+    | '/api/recadastro/pastoral/persons/'
+    | '/api/recadastro/pastoral/declarations/$declarationId/assign'
+    | '/api/recadastro/pastoral/declarations/$declarationId/conclude'
+    | '/api/recadastro/pastoral/declarations/$declarationId/pending'
+    | '/api/recadastro/pastoral/declarations/$declarationId/reopen'
+    | '/api/recadastro/pastoral/declarations/$declarationId/snapshot'
+    | '/api/recadastro/pastoral/declarations/$declarationId/state'
+    | '/api/recadastro/pastoral/persons/$personId/membership'
     | '/cms-files/$itemId/$attachmentId/published/$revision/$disposition'
+    | '/api/recadastro/pastoral/declarations/$declarationId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -725,6 +948,8 @@ export interface FileRouteTypes {
     | '/dashboard/missoes'
     | '/dashboard/pastoral'
     | '/dashboard/pequenos-grupos'
+    | '/dashboard/recadastro'
+    | '/dashboard/recadastros'
     | '/dashboard/relatorios'
     | '/dashboard/solicitacoes'
     | '/devocionais/$slug'
@@ -753,6 +978,8 @@ export interface FileRouteTypes {
     | '/api/gabinete/accounts'
     | '/api/gabinete/avisos'
     | '/api/gabinete/policy'
+    | '/api/recadastro/$'
+    | '/api/recadastro/notices'
     | '/dashboard/avisos/$id'
     | '/dashboard/minhas-solicitacoes/$id'
     | '/dashboard/solicitacao/$id'
@@ -762,14 +989,31 @@ export interface FileRouteTypes {
     | '/api/devocionais'
     | '/api/devocionais/editor/$id'
     | '/api/gabinete/slots/$slotId'
+    | '/api/recadastro/me/draft'
+    | '/api/recadastro/me/official'
+    | '/api/recadastro/me/submit'
+    | '/api/recadastro/pastoral/access'
+    | '/api/recadastro/pastoral/assignees'
+    | '/api/recadastro/pastoral/history'
+    | '/api/recadastro/pastoral/queue'
     | '/api/boletins/editor'
     | '/api/devocionais/editor'
     | '/api/gabinete/bookings'
     | '/api/gabinete/slots'
+    | '/api/recadastro/me'
     | '/api/boletins/editor/$id/$fileId'
     | '/api/gabinete/bookings/$bookingId/notes'
     | '/api/gabinete/bookings/$bookingId'
+    | '/api/recadastro/pastoral/persons'
+    | '/api/recadastro/pastoral/declarations/$declarationId/assign'
+    | '/api/recadastro/pastoral/declarations/$declarationId/conclude'
+    | '/api/recadastro/pastoral/declarations/$declarationId/pending'
+    | '/api/recadastro/pastoral/declarations/$declarationId/reopen'
+    | '/api/recadastro/pastoral/declarations/$declarationId/snapshot'
+    | '/api/recadastro/pastoral/declarations/$declarationId/state'
+    | '/api/recadastro/pastoral/persons/$personId/membership'
     | '/cms-files/$itemId/$attachmentId/published/$revision/$disposition'
+    | '/api/recadastro/pastoral/declarations/$declarationId'
   id:
     | '__root__'
     | '/'
@@ -794,6 +1038,8 @@ export interface FileRouteTypes {
     | '/dashboard/missoes'
     | '/dashboard/pastoral'
     | '/dashboard/pequenos-grupos'
+    | '/dashboard/recadastro'
+    | '/dashboard/recadastros'
     | '/dashboard/relatorios'
     | '/dashboard/solicitacoes'
     | '/devocionais/$slug'
@@ -822,6 +1068,8 @@ export interface FileRouteTypes {
     | '/api/gabinete/accounts'
     | '/api/gabinete/avisos'
     | '/api/gabinete/policy'
+    | '/api/recadastro/$'
+    | '/api/recadastro/notices'
     | '/dashboard/avisos/$id'
     | '/dashboard/minhas-solicitacoes/$id'
     | '/dashboard/solicitacao/$id'
@@ -831,14 +1079,31 @@ export interface FileRouteTypes {
     | '/api/devocionais/'
     | '/api/devocionais/editor/$id'
     | '/api/gabinete/slots/$slotId'
+    | '/api/recadastro/me/draft'
+    | '/api/recadastro/me/official'
+    | '/api/recadastro/me/submit'
+    | '/api/recadastro/pastoral/access'
+    | '/api/recadastro/pastoral/assignees'
+    | '/api/recadastro/pastoral/history'
+    | '/api/recadastro/pastoral/queue'
     | '/api/boletins/editor/'
     | '/api/devocionais/editor/'
     | '/api/gabinete/bookings/'
     | '/api/gabinete/slots/'
+    | '/api/recadastro/me/'
     | '/api/boletins/editor/$id/$fileId'
     | '/api/gabinete/bookings/$bookingId/notes'
     | '/api/gabinete/bookings/$bookingId/'
+    | '/api/recadastro/pastoral/persons/'
+    | '/api/recadastro/pastoral/declarations/$declarationId/assign'
+    | '/api/recadastro/pastoral/declarations/$declarationId/conclude'
+    | '/api/recadastro/pastoral/declarations/$declarationId/pending'
+    | '/api/recadastro/pastoral/declarations/$declarationId/reopen'
+    | '/api/recadastro/pastoral/declarations/$declarationId/snapshot'
+    | '/api/recadastro/pastoral/declarations/$declarationId/state'
+    | '/api/recadastro/pastoral/persons/$personId/membership'
     | '/cms-files/$itemId/$attachmentId/published/$revision/$disposition'
+    | '/api/recadastro/pastoral/declarations/$declarationId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -876,18 +1141,37 @@ export interface RootRouteChildren {
   ApiGabineteAccountsRoute: typeof ApiGabineteAccountsRoute
   ApiGabineteAvisosRoute: typeof ApiGabineteAvisosRoute
   ApiGabinetePolicyRoute: typeof ApiGabinetePolicyRoute
+  ApiRecadastroSplatRoute: typeof ApiRecadastroSplatRoute
+  ApiRecadastroNoticesRoute: typeof ApiRecadastroNoticesRoute
   ApiBoletinsIndexRoute: typeof ApiBoletinsIndexRoute
   ApiDevocionaisIndexRoute: typeof ApiDevocionaisIndexRoute
   ApiDevocionaisEditorIdRoute: typeof ApiDevocionaisEditorIdRoute
   ApiGabineteSlotsSlotIdRoute: typeof ApiGabineteSlotsSlotIdRoute
+  ApiRecadastroMeDraftRoute: typeof ApiRecadastroMeDraftRoute
+  ApiRecadastroMeOfficialRoute: typeof ApiRecadastroMeOfficialRoute
+  ApiRecadastroMeSubmitRoute: typeof ApiRecadastroMeSubmitRoute
+  ApiRecadastroPastoralAccessRoute: typeof ApiRecadastroPastoralAccessRoute
+  ApiRecadastroPastoralAssigneesRoute: typeof ApiRecadastroPastoralAssigneesRoute
+  ApiRecadastroPastoralHistoryRoute: typeof ApiRecadastroPastoralHistoryRoute
+  ApiRecadastroPastoralQueueRoute: typeof ApiRecadastroPastoralQueueRoute
   ApiBoletinsEditorIndexRoute: typeof ApiBoletinsEditorIndexRoute
   ApiDevocionaisEditorIndexRoute: typeof ApiDevocionaisEditorIndexRoute
   ApiGabineteBookingsIndexRoute: typeof ApiGabineteBookingsIndexRoute
   ApiGabineteSlotsIndexRoute: typeof ApiGabineteSlotsIndexRoute
+  ApiRecadastroMeIndexRoute: typeof ApiRecadastroMeIndexRoute
   ApiBoletinsEditorIdFileIdRoute: typeof ApiBoletinsEditorIdFileIdRoute
   ApiGabineteBookingsBookingIdNotesRoute: typeof ApiGabineteBookingsBookingIdNotesRoute
   ApiGabineteBookingsBookingIdIndexRoute: typeof ApiGabineteBookingsBookingIdIndexRoute
+  ApiRecadastroPastoralPersonsIndexRoute: typeof ApiRecadastroPastoralPersonsIndexRoute
+  ApiRecadastroPastoralDeclarationsDeclarationIdAssignRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdAssignRoute
+  ApiRecadastroPastoralDeclarationsDeclarationIdConcludeRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdConcludeRoute
+  ApiRecadastroPastoralDeclarationsDeclarationIdPendingRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdPendingRoute
+  ApiRecadastroPastoralDeclarationsDeclarationIdReopenRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdReopenRoute
+  ApiRecadastroPastoralDeclarationsDeclarationIdSnapshotRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdSnapshotRoute
+  ApiRecadastroPastoralDeclarationsDeclarationIdStateRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdStateRoute
+  ApiRecadastroPastoralPersonsPersonIdMembershipRoute: typeof ApiRecadastroPastoralPersonsPersonIdMembershipRoute
   CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute: typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute
+  ApiRecadastroPastoralDeclarationsDeclarationIdIndexRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1074,6 +1358,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardPequenosGruposRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/recadastro': {
+      id: '/dashboard/recadastro'
+      path: '/recadastro'
+      fullPath: '/dashboard/recadastro'
+      preLoaderRoute: typeof DashboardRecadastroRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/recadastros': {
+      id: '/dashboard/recadastros'
+      path: '/recadastros'
+      fullPath: '/dashboard/recadastros'
+      preLoaderRoute: typeof DashboardRecadastrosRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/relatorios': {
       id: '/dashboard/relatorios'
       path: '/relatorios'
@@ -1256,6 +1554,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGabinetePolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/recadastro/$': {
+      id: '/api/recadastro/$'
+      path: '/api/recadastro/$'
+      fullPath: '/api/recadastro/$'
+      preLoaderRoute: typeof ApiRecadastroSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/notices': {
+      id: '/api/recadastro/notices'
+      path: '/api/recadastro/notices'
+      fullPath: '/api/recadastro/notices'
+      preLoaderRoute: typeof ApiRecadastroNoticesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/avisos/$id': {
       id: '/dashboard/avisos/$id'
       path: '/$id'
@@ -1333,6 +1645,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGabineteSlotsSlotIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/recadastro/me/': {
+      id: '/api/recadastro/me/'
+      path: '/api/recadastro/me'
+      fullPath: '/api/recadastro/me/'
+      preLoaderRoute: typeof ApiRecadastroMeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/me/draft': {
+      id: '/api/recadastro/me/draft'
+      path: '/api/recadastro/me/draft'
+      fullPath: '/api/recadastro/me/draft'
+      preLoaderRoute: typeof ApiRecadastroMeDraftRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/me/official': {
+      id: '/api/recadastro/me/official'
+      path: '/api/recadastro/me/official'
+      fullPath: '/api/recadastro/me/official'
+      preLoaderRoute: typeof ApiRecadastroMeOfficialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/me/submit': {
+      id: '/api/recadastro/me/submit'
+      path: '/api/recadastro/me/submit'
+      fullPath: '/api/recadastro/me/submit'
+      preLoaderRoute: typeof ApiRecadastroMeSubmitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/access': {
+      id: '/api/recadastro/pastoral/access'
+      path: '/api/recadastro/pastoral/access'
+      fullPath: '/api/recadastro/pastoral/access'
+      preLoaderRoute: typeof ApiRecadastroPastoralAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/assignees': {
+      id: '/api/recadastro/pastoral/assignees'
+      path: '/api/recadastro/pastoral/assignees'
+      fullPath: '/api/recadastro/pastoral/assignees'
+      preLoaderRoute: typeof ApiRecadastroPastoralAssigneesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/history': {
+      id: '/api/recadastro/pastoral/history'
+      path: '/api/recadastro/pastoral/history'
+      fullPath: '/api/recadastro/pastoral/history'
+      preLoaderRoute: typeof ApiRecadastroPastoralHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/queue': {
+      id: '/api/recadastro/pastoral/queue'
+      path: '/api/recadastro/pastoral/queue'
+      fullPath: '/api/recadastro/pastoral/queue'
+      preLoaderRoute: typeof ApiRecadastroPastoralQueueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/boletins/editor/$id/$fileId': {
       id: '/api/boletins/editor/$id/$fileId'
       path: '/api/boletins/editor/$id/$fileId'
@@ -1352,6 +1720,69 @@ declare module '@tanstack/react-router' {
       path: '/api/gabinete/bookings/$bookingId/notes'
       fullPath: '/api/gabinete/bookings/$bookingId/notes'
       preLoaderRoute: typeof ApiGabineteBookingsBookingIdNotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/persons/': {
+      id: '/api/recadastro/pastoral/persons/'
+      path: '/api/recadastro/pastoral/persons'
+      fullPath: '/api/recadastro/pastoral/persons/'
+      preLoaderRoute: typeof ApiRecadastroPastoralPersonsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/declarations/$declarationId/': {
+      id: '/api/recadastro/pastoral/declarations/$declarationId/'
+      path: '/api/recadastro/pastoral/declarations/$declarationId'
+      fullPath: '/api/recadastro/pastoral/declarations/$declarationId/'
+      preLoaderRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/declarations/$declarationId/assign': {
+      id: '/api/recadastro/pastoral/declarations/$declarationId/assign'
+      path: '/api/recadastro/pastoral/declarations/$declarationId/assign'
+      fullPath: '/api/recadastro/pastoral/declarations/$declarationId/assign'
+      preLoaderRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdAssignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/declarations/$declarationId/conclude': {
+      id: '/api/recadastro/pastoral/declarations/$declarationId/conclude'
+      path: '/api/recadastro/pastoral/declarations/$declarationId/conclude'
+      fullPath: '/api/recadastro/pastoral/declarations/$declarationId/conclude'
+      preLoaderRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdConcludeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/declarations/$declarationId/pending': {
+      id: '/api/recadastro/pastoral/declarations/$declarationId/pending'
+      path: '/api/recadastro/pastoral/declarations/$declarationId/pending'
+      fullPath: '/api/recadastro/pastoral/declarations/$declarationId/pending'
+      preLoaderRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdPendingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/declarations/$declarationId/reopen': {
+      id: '/api/recadastro/pastoral/declarations/$declarationId/reopen'
+      path: '/api/recadastro/pastoral/declarations/$declarationId/reopen'
+      fullPath: '/api/recadastro/pastoral/declarations/$declarationId/reopen'
+      preLoaderRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdReopenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/declarations/$declarationId/snapshot': {
+      id: '/api/recadastro/pastoral/declarations/$declarationId/snapshot'
+      path: '/api/recadastro/pastoral/declarations/$declarationId/snapshot'
+      fullPath: '/api/recadastro/pastoral/declarations/$declarationId/snapshot'
+      preLoaderRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdSnapshotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/declarations/$declarationId/state': {
+      id: '/api/recadastro/pastoral/declarations/$declarationId/state'
+      path: '/api/recadastro/pastoral/declarations/$declarationId/state'
+      fullPath: '/api/recadastro/pastoral/declarations/$declarationId/state'
+      preLoaderRoute: typeof ApiRecadastroPastoralDeclarationsDeclarationIdStateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recadastro/pastoral/persons/$personId/membership': {
+      id: '/api/recadastro/pastoral/persons/$personId/membership'
+      path: '/api/recadastro/pastoral/persons/$personId/membership'
+      fullPath: '/api/recadastro/pastoral/persons/$personId/membership'
+      preLoaderRoute: typeof ApiRecadastroPastoralPersonsPersonIdMembershipRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cms-files/$itemId/$attachmentId/published/$revision/$disposition': {
@@ -1419,6 +1850,8 @@ interface DashboardRouteChildren {
   DashboardMissoesRoute: typeof DashboardMissoesRoute
   DashboardPastoralRoute: typeof DashboardPastoralRoute
   DashboardPequenosGruposRoute: typeof DashboardPequenosGruposRoute
+  DashboardRecadastroRoute: typeof DashboardRecadastroRoute
+  DashboardRecadastrosRoute: typeof DashboardRecadastrosRoute
   DashboardRelatoriosRoute: typeof DashboardRelatoriosRoute
   DashboardSolicitacoesRoute: typeof DashboardSolicitacoesRouteWithChildren
   DashboardSolicitacaoIdRoute: typeof DashboardSolicitacaoIdRoute
@@ -1439,6 +1872,8 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardMissoesRoute: DashboardMissoesRoute,
   DashboardPastoralRoute: DashboardPastoralRoute,
   DashboardPequenosGruposRoute: DashboardPequenosGruposRoute,
+  DashboardRecadastroRoute: DashboardRecadastroRoute,
+  DashboardRecadastrosRoute: DashboardRecadastrosRoute,
   DashboardRelatoriosRoute: DashboardRelatoriosRoute,
   DashboardSolicitacoesRoute: DashboardSolicitacoesRouteWithChildren,
   DashboardSolicitacaoIdRoute: DashboardSolicitacaoIdRoute,
@@ -1495,21 +1930,49 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGabineteAccountsRoute: ApiGabineteAccountsRoute,
   ApiGabineteAvisosRoute: ApiGabineteAvisosRoute,
   ApiGabinetePolicyRoute: ApiGabinetePolicyRoute,
+  ApiRecadastroSplatRoute: ApiRecadastroSplatRoute,
+  ApiRecadastroNoticesRoute: ApiRecadastroNoticesRoute,
   ApiBoletinsIndexRoute: ApiBoletinsIndexRoute,
   ApiDevocionaisIndexRoute: ApiDevocionaisIndexRoute,
   ApiDevocionaisEditorIdRoute: ApiDevocionaisEditorIdRoute,
   ApiGabineteSlotsSlotIdRoute: ApiGabineteSlotsSlotIdRoute,
+  ApiRecadastroMeDraftRoute: ApiRecadastroMeDraftRoute,
+  ApiRecadastroMeOfficialRoute: ApiRecadastroMeOfficialRoute,
+  ApiRecadastroMeSubmitRoute: ApiRecadastroMeSubmitRoute,
+  ApiRecadastroPastoralAccessRoute: ApiRecadastroPastoralAccessRoute,
+  ApiRecadastroPastoralAssigneesRoute: ApiRecadastroPastoralAssigneesRoute,
+  ApiRecadastroPastoralHistoryRoute: ApiRecadastroPastoralHistoryRoute,
+  ApiRecadastroPastoralQueueRoute: ApiRecadastroPastoralQueueRoute,
   ApiBoletinsEditorIndexRoute: ApiBoletinsEditorIndexRoute,
   ApiDevocionaisEditorIndexRoute: ApiDevocionaisEditorIndexRoute,
   ApiGabineteBookingsIndexRoute: ApiGabineteBookingsIndexRoute,
   ApiGabineteSlotsIndexRoute: ApiGabineteSlotsIndexRoute,
+  ApiRecadastroMeIndexRoute: ApiRecadastroMeIndexRoute,
   ApiBoletinsEditorIdFileIdRoute: ApiBoletinsEditorIdFileIdRoute,
   ApiGabineteBookingsBookingIdNotesRoute:
     ApiGabineteBookingsBookingIdNotesRoute,
   ApiGabineteBookingsBookingIdIndexRoute:
     ApiGabineteBookingsBookingIdIndexRoute,
+  ApiRecadastroPastoralPersonsIndexRoute:
+    ApiRecadastroPastoralPersonsIndexRoute,
+  ApiRecadastroPastoralDeclarationsDeclarationIdAssignRoute:
+    ApiRecadastroPastoralDeclarationsDeclarationIdAssignRoute,
+  ApiRecadastroPastoralDeclarationsDeclarationIdConcludeRoute:
+    ApiRecadastroPastoralDeclarationsDeclarationIdConcludeRoute,
+  ApiRecadastroPastoralDeclarationsDeclarationIdPendingRoute:
+    ApiRecadastroPastoralDeclarationsDeclarationIdPendingRoute,
+  ApiRecadastroPastoralDeclarationsDeclarationIdReopenRoute:
+    ApiRecadastroPastoralDeclarationsDeclarationIdReopenRoute,
+  ApiRecadastroPastoralDeclarationsDeclarationIdSnapshotRoute:
+    ApiRecadastroPastoralDeclarationsDeclarationIdSnapshotRoute,
+  ApiRecadastroPastoralDeclarationsDeclarationIdStateRoute:
+    ApiRecadastroPastoralDeclarationsDeclarationIdStateRoute,
+  ApiRecadastroPastoralPersonsPersonIdMembershipRoute:
+    ApiRecadastroPastoralPersonsPersonIdMembershipRoute,
   CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute:
     CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute,
+  ApiRecadastroPastoralDeclarationsDeclarationIdIndexRoute:
+    ApiRecadastroPastoralDeclarationsDeclarationIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
