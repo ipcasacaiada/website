@@ -4,7 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import type { EditorialMfaStatus } from "@/server/editorial-mfa/core";
+import type { EditorialMfaScope, EditorialMfaStatus } from "@/server/editorial-mfa/core";
 import {
   beginEditorialMfaEnrollment,
   getEditorialMfaState,
@@ -14,6 +14,7 @@ import { buildQrSvgPath, generateQrMatrix } from "./qr-svg";
 
 export interface EditorialSecondFactorProps {
   onVerified: () => void;
+  scope?: EditorialMfaScope;
 }
 
 interface EnrollmentSetup {
@@ -37,7 +38,10 @@ function formatRemainingLockout(lockedUntil: number, nowMs: number): string {
   return `${seconds} s`;
 }
 
-export function EditorialSecondFactor({ onVerified }: EditorialSecondFactorProps) {
+export function EditorialSecondFactor({
+  onVerified,
+  scope = "bulletins",
+}: EditorialSecondFactorProps) {
   const [state, setState] = useState<EditorialMfaStatus | { status: "loading" }>({
     status: "loading",
   });
@@ -51,7 +55,7 @@ export function EditorialSecondFactor({ onVerified }: EditorialSecondFactorProps
 
   const loadState = useCallback(async () => {
     try {
-      const next = await getEditorialMfaState();
+      const next = await getEditorialMfaState({ data: { scope } });
       setState(next);
       if (next.status !== "needs_enrollment") {
         setEnrollment(null);
@@ -59,11 +63,11 @@ export function EditorialSecondFactor({ onVerified }: EditorialSecondFactorProps
     } catch {
       setState({ status: "misconfigured" });
     }
-  }, []);
+  }, [scope]);
 
   useEffect(() => {
     let active = true;
-    getEditorialMfaState()
+    getEditorialMfaState({ data: { scope } })
       .then((next) => {
         if (!active) return;
         setState(next);
@@ -77,7 +81,7 @@ export function EditorialSecondFactor({ onVerified }: EditorialSecondFactorProps
       active = false;
       setEnrollment(null);
     };
-  }, []);
+  }, [scope]);
 
   const lockedUntil =
     state.status === "needs_enrollment" || state.status === "needs_verification"
@@ -113,7 +117,7 @@ export function EditorialSecondFactor({ onVerified }: EditorialSecondFactorProps
     setError(null);
     setStartingEnrollment(true);
     try {
-      const result = await beginEditorialMfaEnrollment();
+      const result = await beginEditorialMfaEnrollment({ data: { scope } });
       if (!result.ok) {
         setError(result.error);
         if (result.code === "already_enrolled") {
@@ -139,7 +143,7 @@ export function EditorialSecondFactor({ onVerified }: EditorialSecondFactorProps
     } finally {
       setStartingEnrollment(false);
     }
-  }, [loadState]);
+  }, [loadState, scope]);
 
   const handleCopySecret = useCallback(async () => {
     if (!enrollment) return;
@@ -164,7 +168,7 @@ export function EditorialSecondFactor({ onVerified }: EditorialSecondFactorProps
       setError(null);
       setSubmitting(true);
       try {
-        const result = await verifyEditorialMfaCode({ data: { code: digitsOnly } });
+        const result = await verifyEditorialMfaCode({ data: { code: digitsOnly, scope } });
         if (!result.ok) {
           setError(result.error);
           setCode("");
@@ -195,7 +199,7 @@ export function EditorialSecondFactor({ onVerified }: EditorialSecondFactorProps
         setSubmitting(false);
       }
     },
-    [code, loadState, onVerified],
+    [code, loadState, onVerified, scope],
   );
 
   // Permanece oculto se já autorizado, ainda carregando, não autenticado ou sem permissão editorial.
@@ -214,8 +218,9 @@ export function EditorialSecondFactor({ onVerified }: EditorialSecondFactorProps
         <AlertCircle className="h-4 w-4" />
         <AlertTitle>Segundo fator editorial indisponível</AlertTitle>
         <AlertDescription>
-          A proteção em duas etapas para edição de boletins não está configurada neste ambiente.
-          Procure a administração do portal.
+          {scope === "pastoral"
+            ? "A proteção em duas etapas para edição de devocionais e estudos não está configurada neste ambiente. Procure a administração do portal."
+            : "A proteção em duas etapas para edição de boletins não está configurada neste ambiente. Procure a administração do portal."}
         </AlertDescription>
       </Alert>
     );
@@ -234,7 +239,9 @@ export function EditorialSecondFactor({ onVerified }: EditorialSecondFactorProps
         </div>
         <CardDescription>
           {isEnrollment
-            ? "A edição de boletins exige um aplicativo autenticador (TOTP) vinculado à sua conta."
+            ? scope === "pastoral"
+              ? "A edição de devocionais e estudos exige um aplicativo autenticador (TOTP) vinculado à sua conta."
+              : "A edição de boletins exige um aplicativo autenticador (TOTP) vinculado à sua conta."
             : "Informe o código de 6 dígitos do seu aplicativo autenticador para liberar esta sessão."}
         </CardDescription>
       </CardHeader>

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DevotionalDashboardLink } from "@/features/devotionals/editor-page";
 import { BookOpen, Calendar, Users2 } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/pastoral")({
@@ -21,6 +22,8 @@ function PastoralPage() {
             Conselho e Pastoral
           </h1>
         </div>
+
+        <DevotionalDashboardLink />
 
         <div className="grid gap-6 md:grid-cols-3">
           <Card className="border-border/50 hover:border-accent/40 transition-all cursor-pointer">
