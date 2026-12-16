@@ -12,6 +12,14 @@ Site local: `http://localhost:3000`. O arquivo `.dev.vars` contém os secrets lo
 
 Repositório GitHub: `https://github.com/arthurlma/site-ipcc`.
 
+## Boletins dominicais
+
+O editor fica em `/dashboard/boletins` e a leitura pública em `/boletins`. A edição exige conta e perfil ativos, e-mail confirmado, papel global de administrador ou pastor, ou Comunicação com designação institucional ativa. A confirmação pelo aplicativo autenticador vale para a sessão atual.
+
+No ambiente de testes, confira o Worker, o UUID do D1 ligado a `DB` e o bucket R2 privado ligado a `BULLETINS_BUCKET`. O banco usa as migrações `0004_editorial_mfa` e `0005_bulletins`. Gere uma chave exclusiva de 32 bytes para `EDITORIAL_MFA_ENCRYPTION_KEY` e guarde-a nos segredos do ambiente. A restauração dos fatores cadastrados depende da mesma chave. A restauração dos boletins requer o catálogo D1 e os arquivos correspondentes no R2.
+
+Para o aceite, entre com uma conta fictícia autorizada, confirme o segundo fator, salve a data, o texto acessível e o PDF e abra **Conferir prévia**. O portal aceita até 32 páginas e 4 MiB e reconstrói o documento a partir das páginas renderizadas. Confira também a legibilidade e o texto alternativo. Publique, abra a edição numa sessão anônima e compare o download com a prévia. Após a retirada, o endereço anterior do PDF deve retornar 404. Uma tentativa de publicação com estado ou revisão superados deve retornar 409.
+
 ## Cloudflare D1
 
 - Banco: `website`, binding `DB` em `cloudflare.config.ts`.

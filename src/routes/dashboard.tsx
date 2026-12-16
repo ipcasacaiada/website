@@ -1,8 +1,9 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { BulletinDashboardLink } from "@/features/bulletins/pages";
 import {
   DashboardHeader,
   DashboardTopArea,
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/dashboard")({
 function DashboardPage() {
   const { user, loading, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   useEffect(() => {
     // Se não estiver carregando e não estiver autenticado, redireciona para login
@@ -46,12 +48,18 @@ function DashboardPage() {
 
   if (!user) return null;
 
+  if (pathname !== "/dashboard" && pathname !== "/dashboard/") {
+    return <Outlet />;
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
       <main className="mx-auto max-w-7xl px-4 py-12 md:px-8">
         <DashboardHeader />
+
+        <BulletinDashboardLink />
 
         <DashboardTopArea />
 
