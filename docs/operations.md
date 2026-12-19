@@ -14,6 +14,10 @@ Repositório GitHub: `https://github.com/arthurlma/site-ipcc`.
 
 ## Boletins dominicais
 
+Por padrão, o build omite o vínculo R2. Sem o vínculo, `/boletins` informa indisponibilidade temporária, o portal oculta o atalho de gestão e a API responde 503 sem consultar nem alterar as edições. Links de PDF respondem 404. O catálogo D1 e os objetos existentes ficam preservados.
+
+Para ativar, confirme primeiro a existência do bucket privado `ipcc-bulletins-private` na conta do Worker e os pré-requisitos de banco e segundo fator descritos abaixo. Defina a variável do GitHub Actions `BULLETINS_R2_ENABLED` como `true` no ambiente de destino do job `deploy` e execute um novo build e deploy da `master`. Para desativar, use `false` e repita o processo. O vínculo é definido no build. Em um ensaio local, use `BULLETINS_R2_ENABLED=true npm run build` e `BULLETINS_R2_ENABLED=true npx cf deploy --dry-run --prebuilt`. O ensaio mostra o vínculo previsto sem comprovar a existência do bucket remoto.
+
 O editor fica em `/dashboard/boletins` e a leitura pública em `/boletins`. A edição exige conta e perfil ativos, e-mail confirmado, papel global de administrador ou pastor, ou Comunicação com designação institucional ativa. A confirmação pelo aplicativo autenticador vale para a sessão atual.
 
 No ambiente de testes, confira o Worker, o UUID do D1 ligado a `DB` e o bucket R2 privado ligado a `BULLETINS_BUCKET`. O banco usa as migrações `0004_editorial_mfa` e `0005_bulletins`. Gere uma chave exclusiva de 32 bytes para `EDITORIAL_MFA_ENCRYPTION_KEY` e guarde-a nos segredos do ambiente. A restauração dos fatores cadastrados depende da mesma chave. A restauração dos boletins requer o catálogo D1 e os arquivos correspondentes no R2.
