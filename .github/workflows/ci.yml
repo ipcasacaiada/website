@@ -58,6 +58,7 @@ jobs:
       cancel-in-progress: false
     env:
       CF_SEND_TELEMETRY: "false"
+      BULLETINS_R2_ENABLED: ${{ vars.BULLETINS_R2_ENABLED }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
