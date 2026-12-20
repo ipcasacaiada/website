@@ -70,7 +70,7 @@ function load(override = {}, errors = null) {
     now: Date.parse("2026-12-20T12:00:00Z"),
     request: async (url, init) => {
       assert.equal(url, "https://api.cloudflare.com/client/v4/graphql");
-      assert.equal(init.redirect, "error");
+      assert.equal(init.redirect, "manual");
       const { query, variables } = JSON.parse(init.body);
       assert.doesNotMatch(query, /objectName|bucketName:|mutation|token-ficticio/);
       assert.equal(variables.start, "2026-11-19T12:00:00Z");

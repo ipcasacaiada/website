@@ -2,6 +2,47 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { applyPublicMigrations, compiledWorker } from "./public-worker-fixture.mjs";
 
+test("O agendamento no Worker compilado pausa só leituras e avisa dois destinatários", async (t) => {
+  const sent = [];
+  const worker = compiledWorker({
+    withBulletinsBucket: true,
+    monitorProvider: async (request) => {
+      if (request.url === "https://api.cloudflare.com/client/v4/graphql") {
+        return Response.json({
+          data: {
+            viewer: {
+              accounts: [
+                {
+                  period: [{ dimensions: { actionType: "GetObject" }, sum: { requests: 9000000 } }],
+                  recent: [],
+                  storage: [{ max: { payloadSize: 1000, metadataSize: 10 } }],
+                },
+              ],
+            },
+          },
+        });
+      }
+      assert.equal(request.url, "https://api.resend.com/emails");
+      sent.push((await request.json()).to);
+      return Response.json({ id: crypto.randomUUID() });
+    },
+  });
+  t.after(() => worker.dispose());
+  const db = await worker.getD1Database("DB");
+  await applyPublicMigrations(db);
+  const service = await worker.getWorker("ipcc-base-publica-teste");
+  const result = await service.scheduled({ scheduledTime: Date.now(), cron: "17 * * * *" });
+  assert.equal(result.outcome, "ok");
+  assert.deepEqual(sent, [["one@example.invalid"], ["two@example.invalid"]]);
+  assert.deepEqual(
+    await db.prepare("SELECT pause_get, pause_put, delivered FROM r2_guard").first(),
+    { pause_get: 1, pause_put: 0, delivered: 3 },
+  );
+  const { origin } = await worker.ready;
+  assert.equal((await fetch(origin + "/api/boletins")).status, 200);
+  assert.equal((await fetch(origin + "/")).status, 200);
+});
+
 test("Sem R2, o Worker preserva o catálogo, oculta as edições e bloqueia toda a gestão", async (t) => {
   const worker = compiledWorker();
   t.after(() => worker.dispose());

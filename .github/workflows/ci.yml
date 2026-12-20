@@ -33,13 +33,16 @@ jobs:
         run: npm run typecheck
 
       - name: Test
-        run: npm test
+        run: |
+          npm test
+          node --test tests/r2-usage.test.mjs
 
       - name: Build
         env:
           # Synthetic UUID for the local validation bundle only.
           CLOUDFLARE_D1_DATABASE_ID: "00000000-0000-4000-8000-000000000001"
           BULLETINS_R2_ENABLED: "true"
+          R2_MONITOR_ENABLED: "true"
         run: |
           npm run build
           node tests/check-worker-bindings.mjs
@@ -66,6 +69,7 @@ jobs:
       CF_SEND_TELEMETRY: "false"
       CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
       BULLETINS_R2_ENABLED: ${{ vars.BULLETINS_R2_ENABLED || 'true' }}
+      R2_MONITOR_ENABLED: ${{ vars.R2_MONITOR_ENABLED || 'false' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -81,6 +85,10 @@ jobs:
 
       - name: Check deployment variables
         run: |
+          if [[ "$R2_MONITOR_ENABLED" != "true" && "$R2_MONITOR_ENABLED" != "false" ]]; then
+            echo "::error::R2_MONITOR_ENABLED must be true or false."
+            exit 1
+          fi
           if [[ ! "$CLOUDFLARE_D1_DATABASE_ID" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
             echo "::error::Configure a valid CLOUDFLARE_D1_DATABASE_ID UUID in the deployment environment."
             exit 1

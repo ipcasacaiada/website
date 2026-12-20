@@ -53,7 +53,7 @@ export async function readAccount({ account, token, now = Date.now(), request = 
   const date = (days) => new Date(now - days * day).toISOString().split(".")[0] + "Z";
   const response = await request("https://api.cloudflare.com/client/v4/graphql", {
     method: "POST",
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(20000),
     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: JSON.stringify({

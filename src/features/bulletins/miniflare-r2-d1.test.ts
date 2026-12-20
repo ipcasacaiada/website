@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Miniflare } from "miniflare";
+import { protectStore } from "@/server/r2-guard";
 import { describe, expect, it } from "vitest";
 import { RASTER_FORMAT_DEFLATE_V1, type EditorBulletin } from "./model";
 import { createBulletinService, createR2BulletinStore } from "./service.server";
@@ -46,7 +47,7 @@ function splitSqlStatements(sql: string): string[] {
 }
 
 describe("Cloudflare D1 + R2 integration (Miniflare)", () => {
-  it("stores sanitized PDFs in private R2 and executes atomic D1 transitions with migrations 0001..0005", async () => {
+  it("stores sanitized PDFs and keeps the catalogue and withdrawal available during a read pause", async () => {
     const mf = new Miniflare({
       workers: [
         {
@@ -81,6 +82,7 @@ describe("Cloudflare D1 + R2 integration (Miniflare)", () => {
         "0003_auth_email.sql",
         "0004_editorial_mfa.sql",
         "0005_bulletins.sql",
+        "0010_r2_guard.sql",
       ]) {
         const sql = fs.readFileSync(path.join(REPO_ROOT, "migrations", file), "utf8");
         for (const stmt of splitSqlStatements(sql)) {
@@ -106,7 +108,7 @@ describe("Cloudflare D1 + R2 integration (Miniflare)", () => {
 
       const service = createBulletinService({
         db,
-        store: createR2BulletinStore(bucket),
+        store: protectStore(db, createR2BulletinStore(bucket)),
         requireEditor: async () => ({ userId: editorId }),
       });
 
@@ -154,6 +156,23 @@ describe("Cloudflare D1 + R2 integration (Miniflare)", () => {
       expect(deliveredRes.status).toBe(200);
       expect(new Uint8Array(await deliveredRes.arrayBuffer())).toEqual(previewBytes);
 
+      await db.prepare("UPDATE r2_guard SET pause_get=1 WHERE singleton=1").run();
+      expect(await service.listPublicEditions()).toMatchObject([
+        { alternative: "Boletim real em D1 e R2." },
+      ]);
+      const pausedPreview = await service.handleEditorItem(
+        new Request(`${ORIGIN}/api/boletins/editor/${draft.id}/${draft.file_id}`),
+        draft.id,
+        draft.file_id,
+      );
+      expect(pausedPreview.status).toBe(503);
+      const pausedDownload = await service.handlePublishedFile(
+        new Request(`${ORIGIN}/cms-files/${draft.id}/${draft.file_id}/published/1/download`),
+        { itemId: draft.id, attachmentId: draft.file_id, revision: "1", disposition: "download" },
+      );
+      expect(pausedDownload.ok).toBe(false);
+      expect((await pausedDownload.arrayBuffer()).byteLength).toBe(0);
+
       const withdrawRes = await service.handleEditorItem(
         new Request(`${ORIGIN}/api/boletins/editor/${draft.id}/${draft.file_id}`, {
           method: "POST",
@@ -167,6 +186,7 @@ describe("Cloudflare D1 + R2 integration (Miniflare)", () => {
         draft.file_id,
       );
       expect(withdrawRes.status).toBe(204);
+      await db.prepare("UPDATE r2_guard SET pause_get=0 WHERE singleton=1").run();
 
       const afterWithdraw = await service.handlePublishedFile(
         new Request(`${ORIGIN}/cms-files/${draft.id}/${draft.file_id}/published/1/download`),
