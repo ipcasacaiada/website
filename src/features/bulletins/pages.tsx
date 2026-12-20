@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
-import { getEditorialMfaState } from "@/server/editorial-mfa/server-fns";
 import { EditorialSecondFactor } from "@/features/editorial-auth/EditorialSecondFactor";
 import {
   editionMatchToken,
@@ -65,14 +64,11 @@ export function BulletinDashboardLink() {
     let current = true;
     setAllowedAccount(undefined);
     if (candidate) {
-      getEditorialMfaState()
-        .then((state) => {
-          if (
-            current &&
-            ["needs_enrollment", "needs_verification", "verified", "misconfigured"].includes(
-              state.status,
-            )
-          ) {
+      fetch(`${API_BASE}/access`, { credentials: "same-origin", cache: "no-store" })
+        .then(async (response) => {
+          const gate =
+            response.status === 403 && editorialGateCode(await response.json().catch(() => null));
+          if (current && (response.status === 204 || gate)) {
             setAllowedAccount(candidate);
           }
         })
@@ -201,6 +197,7 @@ export function PublicBulletinsPage({ publicEntry }: { publicEntry?: Bulletin[] 
     const controller = new AbortController();
     fetch(API_BASE, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
+        if (response.status === 503 && !controller.signal.aborted) setEditions(undefined);
         if (!response.ok) throw new Error(UNAVAILABLE_MESSAGE);
         const parsed = publicBulletinList.parse(await response.json());
         if (!controller.signal.aborted) {
@@ -746,7 +743,9 @@ function BulletinEditorSession({
           </p>
         </div>
 
-        {accountId && <EditorialSecondFactor onVerified={reload} />}
+        {accountId && accessError?.status === 403 && !accessError.message && (
+          <EditorialSecondFactor onVerified={reload} />
+        )}
 
         {accessError ? (
           accessError.message && (
