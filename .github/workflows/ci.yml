@@ -36,7 +36,13 @@ jobs:
         run: npm test
 
       - name: Build
-        run: npm run build
+        env:
+          # Synthetic UUID for the local validation bundle only.
+          CLOUDFLARE_D1_DATABASE_ID: "00000000-0000-4000-8000-000000000001"
+          BULLETINS_R2_ENABLED: "true"
+        run: |
+          npm run build
+          node tests/check-worker-bindings.mjs
 
       - name: Test public site against local D1
         run: npm run test:public
@@ -58,7 +64,8 @@ jobs:
       cancel-in-progress: false
     env:
       CF_SEND_TELEMETRY: "false"
-      BULLETINS_R2_ENABLED: ${{ vars.BULLETINS_R2_ENABLED }}
+      CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+      BULLETINS_R2_ENABLED: ${{ vars.BULLETINS_R2_ENABLED || 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -72,24 +79,27 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Check D1 database variable
-        env:
-          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+      - name: Check deployment variables
         run: |
-          if [ -z "$CLOUDFLARE_D1_DATABASE_ID" ]; then
-            echo "::error::Configure the CLOUDFLARE_D1_DATABASE_ID variable in the production environment."
+          if [[ ! "$CLOUDFLARE_D1_DATABASE_ID" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
+            echo "::error::Configure a valid CLOUDFLARE_D1_DATABASE_ID UUID in the deployment environment."
             exit 1
           fi
+          if [[ "$BULLETINS_R2_ENABLED" != "true" && "$BULLETINS_R2_ENABLED" != "false" ]]; then
+            echo "::error::BULLETINS_R2_ENABLED must be true or false."
+            exit 1
+          fi
+
+      - name: Build and check Worker bindings
+        run: |
+          npm run build
+          node tests/check-worker-bindings.mjs
 
       - name: Apply D1 migrations
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
         run: npx cf d1 migrations apply "$CLOUDFLARE_D1_DATABASE_ID"
-
-      - name: Build
-        run: npm run build
 
       - name: Deploy
         env:

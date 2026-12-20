@@ -14,9 +14,9 @@ Repositório GitHub: `https://github.com/arthurlma/site-ipcc`.
 
 ## Boletins dominicais
 
-Por padrão, o build omite o vínculo R2. Sem o vínculo, `/boletins` informa indisponibilidade temporária, o portal oculta o atalho de gestão e a API responde 503 sem consultar nem alterar as edições. Links de PDF respondem 404. O catálogo D1 e os objetos existentes ficam preservados.
+O deploy pelo GitHub Actions usa o bucket privado `ipcc-bulletins-private` por padrão. Confirme que o bucket existe na conta do Worker. Para publicar em contingência sem R2, defina a variável `BULLETINS_R2_ENABLED` como `false` no ambiente do job `deploy` e execute um novo build e deploy da `master`. Sem o vínculo, `/boletins` informa indisponibilidade temporária, o portal oculta o atalho de gestão e a API responde 503 sem consultar nem alterar as edições. Links de PDF respondem 404. O catálogo D1 e os objetos existentes ficam preservados.
 
-Para ativar, confirme primeiro a existência do bucket privado `ipcc-bulletins-private` na conta do Worker e os pré-requisitos de banco e segundo fator descritos abaixo. Defina a variável do GitHub Actions `BULLETINS_R2_ENABLED` como `true` no ambiente de destino do job `deploy` e execute um novo build e deploy da `master`. Para desativar, use `false` e repita o processo. O vínculo é definido no build. Em um ensaio local, use `BULLETINS_R2_ENABLED=true npm run build` e `BULLETINS_R2_ENABLED=true npx cf deploy --dry-run --prebuilt`. O ensaio mostra o vínculo previsto sem comprovar a existência do bucket remoto.
+Para reativar, use `true` e repita o processo. O vínculo é definido no build. Fora do Actions, o build local omite o vínculo salvo quando se executa `BULLETINS_R2_ENABLED=true npm run build`. Confira os vínculos previstos com `npx cf deploy --dry-run --prebuilt`. O ensaio não comprova a existência do bucket remoto.
 
 O editor fica em `/dashboard/boletins` e a leitura pública em `/boletins`. A edição exige conta e perfil ativos, e-mail confirmado, papel global de administrador ou pastor, ou Comunicação com designação institucional ativa. A confirmação pelo aplicativo autenticador vale para a sessão atual.
 
@@ -25,6 +25,8 @@ No ambiente de testes, confira o Worker, o UUID do D1 ligado a `DB` e o bucket R
 Para o aceite, entre com uma conta fictícia autorizada, confirme o segundo fator, salve a data, o texto acessível e o PDF e abra **Conferir prévia**. O portal aceita até 32 páginas e 4 MiB e reconstrói o documento a partir das páginas renderizadas. Confira também a legibilidade e o texto alternativo. Publique, abra a edição numa sessão anônima e compare o download com a prévia. Após a retirada, o endereço anterior do PDF deve retornar 404. Uma tentativa de publicação com estado ou revisão superados deve retornar 409.
 
 ## Cloudflare D1
+
+O job de deploy exige o UUID do D1 em `CLOUDFLARE_D1_DATABASE_ID`. O mesmo valor identifica o banco na aplicação de migrações e o vínculo `DB` no Worker compilado. Confira a correspondência com o painel antes de publicar. A validação do PR usa um UUID sintético sem acesso remoto. O desenvolvimento local sem essa variável usa o nome `website`.
 
 - Banco: `website`, binding `DB` em `cloudflare.config.ts`.
 - Schema: `migrations/0001_initial.sql`.
