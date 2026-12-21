@@ -19,6 +19,7 @@ import {
   ExternalLink,
   ChevronRight,
   Bell,
+  BookOpen,
   Calendar,
   FileText,
   HelpCircle,
@@ -469,6 +470,7 @@ export function MyRequests() {
 export function QuickAccess() {
   const links = [
     { label: "Nossa igreja", to: "/nossa-igreja", icon: Church },
+    { label: "Devocionais", to: "/devocionais", icon: BookOpen },
     { label: "Agenda", to: "/agenda", icon: Calendar },
     { label: "Boletins", to: "/boletins", icon: FileText },
     { label: "Ministérios", to: "/ministerios", icon: UsersRound },

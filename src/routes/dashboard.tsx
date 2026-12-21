@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BulletinDashboardLink } from "@/features/bulletins/pages";
+import { DevotionalDashboardLink } from "@/features/devotionals/editor-page";
 import {
   DashboardHeader,
   DashboardTopArea,
@@ -60,6 +61,8 @@ function DashboardPage() {
         <DashboardHeader />
 
         <BulletinDashboardLink />
+
+        <DevotionalDashboardLink />
 
         <DashboardTopArea />
 
