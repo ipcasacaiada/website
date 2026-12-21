@@ -28,6 +28,7 @@ import { Route as DashboardBoletinsRouteImport } from './routes/dashboard/boleti
 import { Route as DashboardComunicacaoRouteImport } from './routes/dashboard/comunicacao'
 import { Route as DashboardDevocionaisRouteImport } from './routes/dashboard/devocionais'
 import { Route as DashboardDiaconiaRouteImport } from './routes/dashboard/diaconia'
+import { Route as DashboardGabineteRouteImport } from './routes/dashboard/gabinete'
 import { Route as DashboardMeusDadosRouteImport } from './routes/dashboard/meus-dados'
 import { Route as DashboardMinhasSolicitacoesRouteImport } from './routes/dashboard/minhas-solicitacoes'
 import { Route as DashboardMinisteriosRouteImport } from './routes/dashboard/ministerios'
@@ -55,6 +56,11 @@ import { Route as ApiDevocionaisIndexRouteImport } from './routes/api/devocionai
 import { Route as ApiDevocionaisSplatRouteImport } from './routes/api/devocionais/$'
 import { Route as ApiDevocionaisSlugRouteImport } from './routes/api/devocionais/$slug'
 import { Route as ApiDevocionaisAccessRouteImport } from './routes/api/devocionais/access'
+import { Route as ApiGabineteSplatRouteImport } from './routes/api/gabinete/$'
+import { Route as ApiGabineteAccessRouteImport } from './routes/api/gabinete/access'
+import { Route as ApiGabineteAccountsRouteImport } from './routes/api/gabinete/accounts'
+import { Route as ApiGabineteAvisosRouteImport } from './routes/api/gabinete/avisos'
+import { Route as ApiGabinetePolicyRouteImport } from './routes/api/gabinete/policy'
 import { Route as DashboardAvisosIdRouteImport } from './routes/dashboard/avisos.$id'
 import { Route as DashboardMinhasSolicitacoesIdRouteImport } from './routes/dashboard/minhas-solicitacoes.$id'
 import { Route as DashboardSolicitacaoIdRouteImport } from './routes/dashboard/solicitacao.$id'
@@ -63,7 +69,12 @@ import { Route as DashboardSolicitacoesNovaRouteImport } from './routes/dashboar
 import { Route as ApiBoletinsEditorIndexRouteImport } from './routes/api/boletins/editor/index'
 import { Route as ApiDevocionaisEditorIndexRouteImport } from './routes/api/devocionais/editor/index'
 import { Route as ApiDevocionaisEditorIdRouteImport } from './routes/api/devocionais/editor/$id'
+import { Route as ApiGabineteBookingsIndexRouteImport } from './routes/api/gabinete/bookings/index'
+import { Route as ApiGabineteSlotsIndexRouteImport } from './routes/api/gabinete/slots/index'
+import { Route as ApiGabineteSlotsSlotIdRouteImport } from './routes/api/gabinete/slots/$slotId'
 import { Route as ApiBoletinsEditorIdFileIdRouteImport } from './routes/api/boletins/editor/$id.$fileId'
+import { Route as ApiGabineteBookingsBookingIdIndexRouteImport } from './routes/api/gabinete/bookings/$bookingId/index'
+import { Route as ApiGabineteBookingsBookingIdNotesRouteImport } from './routes/api/gabinete/bookings/$bookingId/notes'
 import { Route as CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRouteImport } from './routes/cms-files/$itemId.$attachmentId.published.$revision.$disposition'
 
 const IndexRoute = IndexRouteImport.update({
@@ -159,6 +170,11 @@ const DashboardDevocionaisRoute = DashboardDevocionaisRouteImport.update({
 const DashboardDiaconiaRoute = DashboardDiaconiaRouteImport.update({
   id: '/diaconia',
   path: '/diaconia',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardGabineteRoute = DashboardGabineteRouteImport.update({
+  id: '/gabinete',
+  path: '/gabinete',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardMeusDadosRoute = DashboardMeusDadosRouteImport.update({
@@ -298,6 +314,31 @@ const ApiDevocionaisAccessRoute = ApiDevocionaisAccessRouteImport.update({
   path: '/api/devocionais/access',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGabineteSplatRoute = ApiGabineteSplatRouteImport.update({
+  id: '/api/gabinete/$',
+  path: '/api/gabinete/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGabineteAccessRoute = ApiGabineteAccessRouteImport.update({
+  id: '/api/gabinete/access',
+  path: '/api/gabinete/access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGabineteAccountsRoute = ApiGabineteAccountsRouteImport.update({
+  id: '/api/gabinete/accounts',
+  path: '/api/gabinete/accounts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGabineteAvisosRoute = ApiGabineteAvisosRouteImport.update({
+  id: '/api/gabinete/avisos',
+  path: '/api/gabinete/avisos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGabinetePolicyRoute = ApiGabinetePolicyRouteImport.update({
+  id: '/api/gabinete/policy',
+  path: '/api/gabinete/policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardAvisosIdRoute = DashboardAvisosIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -341,10 +382,38 @@ const ApiDevocionaisEditorIdRoute = ApiDevocionaisEditorIdRouteImport.update({
   path: '/api/devocionais/editor/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGabineteBookingsIndexRoute =
+  ApiGabineteBookingsIndexRouteImport.update({
+    id: '/api/gabinete/bookings/',
+    path: '/api/gabinete/bookings/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiGabineteSlotsIndexRoute = ApiGabineteSlotsIndexRouteImport.update({
+  id: '/api/gabinete/slots/',
+  path: '/api/gabinete/slots/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGabineteSlotsSlotIdRoute = ApiGabineteSlotsSlotIdRouteImport.update({
+  id: '/api/gabinete/slots/$slotId',
+  path: '/api/gabinete/slots/$slotId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBoletinsEditorIdFileIdRoute =
   ApiBoletinsEditorIdFileIdRouteImport.update({
     id: '/api/boletins/editor/$id/$fileId',
     path: '/api/boletins/editor/$id/$fileId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiGabineteBookingsBookingIdIndexRoute =
+  ApiGabineteBookingsBookingIdIndexRouteImport.update({
+    id: '/api/gabinete/bookings/$bookingId/',
+    path: '/api/gabinete/bookings/$bookingId/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiGabineteBookingsBookingIdNotesRoute =
+  ApiGabineteBookingsBookingIdNotesRouteImport.update({
+    id: '/api/gabinete/bookings/$bookingId/notes',
+    path: '/api/gabinete/bookings/$bookingId/notes',
     getParentRoute: () => rootRouteImport,
   } as any)
 const CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute =
@@ -370,6 +439,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/comunicacao': typeof DashboardComunicacaoRoute
   '/dashboard/devocionais': typeof DashboardDevocionaisRoute
   '/dashboard/diaconia': typeof DashboardDiaconiaRoute
+  '/dashboard/gabinete': typeof DashboardGabineteRoute
   '/dashboard/meus-dados': typeof DashboardMeusDadosRoute
   '/dashboard/minhas-solicitacoes': typeof DashboardMinhasSolicitacoesRouteWithChildren
   '/dashboard/ministerios': typeof DashboardMinisteriosRoute
@@ -399,6 +469,11 @@ export interface FileRoutesByFullPath {
   '/api/devocionais/$': typeof ApiDevocionaisSplatRoute
   '/api/devocionais/$slug': typeof ApiDevocionaisSlugRoute
   '/api/devocionais/access': typeof ApiDevocionaisAccessRoute
+  '/api/gabinete/$': typeof ApiGabineteSplatRoute
+  '/api/gabinete/access': typeof ApiGabineteAccessRoute
+  '/api/gabinete/accounts': typeof ApiGabineteAccountsRoute
+  '/api/gabinete/avisos': typeof ApiGabineteAvisosRoute
+  '/api/gabinete/policy': typeof ApiGabinetePolicyRoute
   '/dashboard/avisos/$id': typeof DashboardAvisosIdRoute
   '/dashboard/minhas-solicitacoes/$id': typeof DashboardMinhasSolicitacoesIdRoute
   '/dashboard/solicitacao/$id': typeof DashboardSolicitacaoIdRoute
@@ -407,9 +482,14 @@ export interface FileRoutesByFullPath {
   '/api/boletins/': typeof ApiBoletinsIndexRoute
   '/api/devocionais/': typeof ApiDevocionaisIndexRoute
   '/api/devocionais/editor/$id': typeof ApiDevocionaisEditorIdRoute
+  '/api/gabinete/slots/$slotId': typeof ApiGabineteSlotsSlotIdRoute
   '/api/boletins/editor/': typeof ApiBoletinsEditorIndexRoute
   '/api/devocionais/editor/': typeof ApiDevocionaisEditorIndexRoute
+  '/api/gabinete/bookings/': typeof ApiGabineteBookingsIndexRoute
+  '/api/gabinete/slots/': typeof ApiGabineteSlotsIndexRoute
   '/api/boletins/editor/$id/$fileId': typeof ApiBoletinsEditorIdFileIdRoute
+  '/api/gabinete/bookings/$bookingId/notes': typeof ApiGabineteBookingsBookingIdNotesRoute
+  '/api/gabinete/bookings/$bookingId/': typeof ApiGabineteBookingsBookingIdIndexRoute
   '/cms-files/$itemId/$attachmentId/published/$revision/$disposition': typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute
 }
 export interface FileRoutesByTo {
@@ -428,6 +508,7 @@ export interface FileRoutesByTo {
   '/dashboard/comunicacao': typeof DashboardComunicacaoRoute
   '/dashboard/devocionais': typeof DashboardDevocionaisRoute
   '/dashboard/diaconia': typeof DashboardDiaconiaRoute
+  '/dashboard/gabinete': typeof DashboardGabineteRoute
   '/dashboard/meus-dados': typeof DashboardMeusDadosRoute
   '/dashboard/minhas-solicitacoes': typeof DashboardMinhasSolicitacoesRouteWithChildren
   '/dashboard/ministerios': typeof DashboardMinisteriosRoute
@@ -457,6 +538,11 @@ export interface FileRoutesByTo {
   '/api/devocionais/$': typeof ApiDevocionaisSplatRoute
   '/api/devocionais/$slug': typeof ApiDevocionaisSlugRoute
   '/api/devocionais/access': typeof ApiDevocionaisAccessRoute
+  '/api/gabinete/$': typeof ApiGabineteSplatRoute
+  '/api/gabinete/access': typeof ApiGabineteAccessRoute
+  '/api/gabinete/accounts': typeof ApiGabineteAccountsRoute
+  '/api/gabinete/avisos': typeof ApiGabineteAvisosRoute
+  '/api/gabinete/policy': typeof ApiGabinetePolicyRoute
   '/dashboard/avisos/$id': typeof DashboardAvisosIdRoute
   '/dashboard/minhas-solicitacoes/$id': typeof DashboardMinhasSolicitacoesIdRoute
   '/dashboard/solicitacao/$id': typeof DashboardSolicitacaoIdRoute
@@ -465,9 +551,14 @@ export interface FileRoutesByTo {
   '/api/boletins': typeof ApiBoletinsIndexRoute
   '/api/devocionais': typeof ApiDevocionaisIndexRoute
   '/api/devocionais/editor/$id': typeof ApiDevocionaisEditorIdRoute
+  '/api/gabinete/slots/$slotId': typeof ApiGabineteSlotsSlotIdRoute
   '/api/boletins/editor': typeof ApiBoletinsEditorIndexRoute
   '/api/devocionais/editor': typeof ApiDevocionaisEditorIndexRoute
+  '/api/gabinete/bookings': typeof ApiGabineteBookingsIndexRoute
+  '/api/gabinete/slots': typeof ApiGabineteSlotsIndexRoute
   '/api/boletins/editor/$id/$fileId': typeof ApiBoletinsEditorIdFileIdRoute
+  '/api/gabinete/bookings/$bookingId/notes': typeof ApiGabineteBookingsBookingIdNotesRoute
+  '/api/gabinete/bookings/$bookingId': typeof ApiGabineteBookingsBookingIdIndexRoute
   '/cms-files/$itemId/$attachmentId/published/$revision/$disposition': typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute
 }
 export interface FileRoutesById {
@@ -487,6 +578,7 @@ export interface FileRoutesById {
   '/dashboard/comunicacao': typeof DashboardComunicacaoRoute
   '/dashboard/devocionais': typeof DashboardDevocionaisRoute
   '/dashboard/diaconia': typeof DashboardDiaconiaRoute
+  '/dashboard/gabinete': typeof DashboardGabineteRoute
   '/dashboard/meus-dados': typeof DashboardMeusDadosRoute
   '/dashboard/minhas-solicitacoes': typeof DashboardMinhasSolicitacoesRouteWithChildren
   '/dashboard/ministerios': typeof DashboardMinisteriosRoute
@@ -516,6 +608,11 @@ export interface FileRoutesById {
   '/api/devocionais/$': typeof ApiDevocionaisSplatRoute
   '/api/devocionais/$slug': typeof ApiDevocionaisSlugRoute
   '/api/devocionais/access': typeof ApiDevocionaisAccessRoute
+  '/api/gabinete/$': typeof ApiGabineteSplatRoute
+  '/api/gabinete/access': typeof ApiGabineteAccessRoute
+  '/api/gabinete/accounts': typeof ApiGabineteAccountsRoute
+  '/api/gabinete/avisos': typeof ApiGabineteAvisosRoute
+  '/api/gabinete/policy': typeof ApiGabinetePolicyRoute
   '/dashboard/avisos/$id': typeof DashboardAvisosIdRoute
   '/dashboard/minhas-solicitacoes/$id': typeof DashboardMinhasSolicitacoesIdRoute
   '/dashboard/solicitacao/$id': typeof DashboardSolicitacaoIdRoute
@@ -524,9 +621,14 @@ export interface FileRoutesById {
   '/api/boletins/': typeof ApiBoletinsIndexRoute
   '/api/devocionais/': typeof ApiDevocionaisIndexRoute
   '/api/devocionais/editor/$id': typeof ApiDevocionaisEditorIdRoute
+  '/api/gabinete/slots/$slotId': typeof ApiGabineteSlotsSlotIdRoute
   '/api/boletins/editor/': typeof ApiBoletinsEditorIndexRoute
   '/api/devocionais/editor/': typeof ApiDevocionaisEditorIndexRoute
+  '/api/gabinete/bookings/': typeof ApiGabineteBookingsIndexRoute
+  '/api/gabinete/slots/': typeof ApiGabineteSlotsIndexRoute
   '/api/boletins/editor/$id/$fileId': typeof ApiBoletinsEditorIdFileIdRoute
+  '/api/gabinete/bookings/$bookingId/notes': typeof ApiGabineteBookingsBookingIdNotesRoute
+  '/api/gabinete/bookings/$bookingId/': typeof ApiGabineteBookingsBookingIdIndexRoute
   '/cms-files/$itemId/$attachmentId/published/$revision/$disposition': typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute
 }
 export interface FileRouteTypes {
@@ -547,6 +649,7 @@ export interface FileRouteTypes {
     | '/dashboard/comunicacao'
     | '/dashboard/devocionais'
     | '/dashboard/diaconia'
+    | '/dashboard/gabinete'
     | '/dashboard/meus-dados'
     | '/dashboard/minhas-solicitacoes'
     | '/dashboard/ministerios'
@@ -576,6 +679,11 @@ export interface FileRouteTypes {
     | '/api/devocionais/$'
     | '/api/devocionais/$slug'
     | '/api/devocionais/access'
+    | '/api/gabinete/$'
+    | '/api/gabinete/access'
+    | '/api/gabinete/accounts'
+    | '/api/gabinete/avisos'
+    | '/api/gabinete/policy'
     | '/dashboard/avisos/$id'
     | '/dashboard/minhas-solicitacoes/$id'
     | '/dashboard/solicitacao/$id'
@@ -584,9 +692,14 @@ export interface FileRouteTypes {
     | '/api/boletins/'
     | '/api/devocionais/'
     | '/api/devocionais/editor/$id'
+    | '/api/gabinete/slots/$slotId'
     | '/api/boletins/editor/'
     | '/api/devocionais/editor/'
+    | '/api/gabinete/bookings/'
+    | '/api/gabinete/slots/'
     | '/api/boletins/editor/$id/$fileId'
+    | '/api/gabinete/bookings/$bookingId/notes'
+    | '/api/gabinete/bookings/$bookingId/'
     | '/cms-files/$itemId/$attachmentId/published/$revision/$disposition'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -605,6 +718,7 @@ export interface FileRouteTypes {
     | '/dashboard/comunicacao'
     | '/dashboard/devocionais'
     | '/dashboard/diaconia'
+    | '/dashboard/gabinete'
     | '/dashboard/meus-dados'
     | '/dashboard/minhas-solicitacoes'
     | '/dashboard/ministerios'
@@ -634,6 +748,11 @@ export interface FileRouteTypes {
     | '/api/devocionais/$'
     | '/api/devocionais/$slug'
     | '/api/devocionais/access'
+    | '/api/gabinete/$'
+    | '/api/gabinete/access'
+    | '/api/gabinete/accounts'
+    | '/api/gabinete/avisos'
+    | '/api/gabinete/policy'
     | '/dashboard/avisos/$id'
     | '/dashboard/minhas-solicitacoes/$id'
     | '/dashboard/solicitacao/$id'
@@ -642,9 +761,14 @@ export interface FileRouteTypes {
     | '/api/boletins'
     | '/api/devocionais'
     | '/api/devocionais/editor/$id'
+    | '/api/gabinete/slots/$slotId'
     | '/api/boletins/editor'
     | '/api/devocionais/editor'
+    | '/api/gabinete/bookings'
+    | '/api/gabinete/slots'
     | '/api/boletins/editor/$id/$fileId'
+    | '/api/gabinete/bookings/$bookingId/notes'
+    | '/api/gabinete/bookings/$bookingId'
     | '/cms-files/$itemId/$attachmentId/published/$revision/$disposition'
   id:
     | '__root__'
@@ -663,6 +787,7 @@ export interface FileRouteTypes {
     | '/dashboard/comunicacao'
     | '/dashboard/devocionais'
     | '/dashboard/diaconia'
+    | '/dashboard/gabinete'
     | '/dashboard/meus-dados'
     | '/dashboard/minhas-solicitacoes'
     | '/dashboard/ministerios'
@@ -692,6 +817,11 @@ export interface FileRouteTypes {
     | '/api/devocionais/$'
     | '/api/devocionais/$slug'
     | '/api/devocionais/access'
+    | '/api/gabinete/$'
+    | '/api/gabinete/access'
+    | '/api/gabinete/accounts'
+    | '/api/gabinete/avisos'
+    | '/api/gabinete/policy'
     | '/dashboard/avisos/$id'
     | '/dashboard/minhas-solicitacoes/$id'
     | '/dashboard/solicitacao/$id'
@@ -700,9 +830,14 @@ export interface FileRouteTypes {
     | '/api/boletins/'
     | '/api/devocionais/'
     | '/api/devocionais/editor/$id'
+    | '/api/gabinete/slots/$slotId'
     | '/api/boletins/editor/'
     | '/api/devocionais/editor/'
+    | '/api/gabinete/bookings/'
+    | '/api/gabinete/slots/'
     | '/api/boletins/editor/$id/$fileId'
+    | '/api/gabinete/bookings/$bookingId/notes'
+    | '/api/gabinete/bookings/$bookingId/'
     | '/cms-files/$itemId/$attachmentId/published/$revision/$disposition'
   fileRoutesById: FileRoutesById
 }
@@ -736,12 +871,22 @@ export interface RootRouteChildren {
   ApiDevocionaisSplatRoute: typeof ApiDevocionaisSplatRoute
   ApiDevocionaisSlugRoute: typeof ApiDevocionaisSlugRoute
   ApiDevocionaisAccessRoute: typeof ApiDevocionaisAccessRoute
+  ApiGabineteSplatRoute: typeof ApiGabineteSplatRoute
+  ApiGabineteAccessRoute: typeof ApiGabineteAccessRoute
+  ApiGabineteAccountsRoute: typeof ApiGabineteAccountsRoute
+  ApiGabineteAvisosRoute: typeof ApiGabineteAvisosRoute
+  ApiGabinetePolicyRoute: typeof ApiGabinetePolicyRoute
   ApiBoletinsIndexRoute: typeof ApiBoletinsIndexRoute
   ApiDevocionaisIndexRoute: typeof ApiDevocionaisIndexRoute
   ApiDevocionaisEditorIdRoute: typeof ApiDevocionaisEditorIdRoute
+  ApiGabineteSlotsSlotIdRoute: typeof ApiGabineteSlotsSlotIdRoute
   ApiBoletinsEditorIndexRoute: typeof ApiBoletinsEditorIndexRoute
   ApiDevocionaisEditorIndexRoute: typeof ApiDevocionaisEditorIndexRoute
+  ApiGabineteBookingsIndexRoute: typeof ApiGabineteBookingsIndexRoute
+  ApiGabineteSlotsIndexRoute: typeof ApiGabineteSlotsIndexRoute
   ApiBoletinsEditorIdFileIdRoute: typeof ApiBoletinsEditorIdFileIdRoute
+  ApiGabineteBookingsBookingIdNotesRoute: typeof ApiGabineteBookingsBookingIdNotesRoute
+  ApiGabineteBookingsBookingIdIndexRoute: typeof ApiGabineteBookingsBookingIdIndexRoute
   CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute: typeof CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute
 }
 
@@ -878,6 +1023,13 @@ declare module '@tanstack/react-router' {
       path: '/diaconia'
       fullPath: '/dashboard/diaconia'
       preLoaderRoute: typeof DashboardDiaconiaRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/gabinete': {
+      id: '/dashboard/gabinete'
+      path: '/gabinete'
+      fullPath: '/dashboard/gabinete'
+      preLoaderRoute: typeof DashboardGabineteRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/meus-dados': {
@@ -1069,6 +1221,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDevocionaisAccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/gabinete/$': {
+      id: '/api/gabinete/$'
+      path: '/api/gabinete/$'
+      fullPath: '/api/gabinete/$'
+      preLoaderRoute: typeof ApiGabineteSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/gabinete/access': {
+      id: '/api/gabinete/access'
+      path: '/api/gabinete/access'
+      fullPath: '/api/gabinete/access'
+      preLoaderRoute: typeof ApiGabineteAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/gabinete/accounts': {
+      id: '/api/gabinete/accounts'
+      path: '/api/gabinete/accounts'
+      fullPath: '/api/gabinete/accounts'
+      preLoaderRoute: typeof ApiGabineteAccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/gabinete/avisos': {
+      id: '/api/gabinete/avisos'
+      path: '/api/gabinete/avisos'
+      fullPath: '/api/gabinete/avisos'
+      preLoaderRoute: typeof ApiGabineteAvisosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/gabinete/policy': {
+      id: '/api/gabinete/policy'
+      path: '/api/gabinete/policy'
+      fullPath: '/api/gabinete/policy'
+      preLoaderRoute: typeof ApiGabinetePolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/avisos/$id': {
       id: '/dashboard/avisos/$id'
       path: '/$id'
@@ -1125,11 +1312,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDevocionaisEditorIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/gabinete/bookings/': {
+      id: '/api/gabinete/bookings/'
+      path: '/api/gabinete/bookings'
+      fullPath: '/api/gabinete/bookings/'
+      preLoaderRoute: typeof ApiGabineteBookingsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/gabinete/slots/': {
+      id: '/api/gabinete/slots/'
+      path: '/api/gabinete/slots'
+      fullPath: '/api/gabinete/slots/'
+      preLoaderRoute: typeof ApiGabineteSlotsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/gabinete/slots/$slotId': {
+      id: '/api/gabinete/slots/$slotId'
+      path: '/api/gabinete/slots/$slotId'
+      fullPath: '/api/gabinete/slots/$slotId'
+      preLoaderRoute: typeof ApiGabineteSlotsSlotIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/boletins/editor/$id/$fileId': {
       id: '/api/boletins/editor/$id/$fileId'
       path: '/api/boletins/editor/$id/$fileId'
       fullPath: '/api/boletins/editor/$id/$fileId'
       preLoaderRoute: typeof ApiBoletinsEditorIdFileIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/gabinete/bookings/$bookingId/': {
+      id: '/api/gabinete/bookings/$bookingId/'
+      path: '/api/gabinete/bookings/$bookingId'
+      fullPath: '/api/gabinete/bookings/$bookingId/'
+      preLoaderRoute: typeof ApiGabineteBookingsBookingIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/gabinete/bookings/$bookingId/notes': {
+      id: '/api/gabinete/bookings/$bookingId/notes'
+      path: '/api/gabinete/bookings/$bookingId/notes'
+      fullPath: '/api/gabinete/bookings/$bookingId/notes'
+      preLoaderRoute: typeof ApiGabineteBookingsBookingIdNotesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cms-files/$itemId/$attachmentId/published/$revision/$disposition': {
@@ -1190,6 +1412,7 @@ interface DashboardRouteChildren {
   DashboardComunicacaoRoute: typeof DashboardComunicacaoRoute
   DashboardDevocionaisRoute: typeof DashboardDevocionaisRoute
   DashboardDiaconiaRoute: typeof DashboardDiaconiaRoute
+  DashboardGabineteRoute: typeof DashboardGabineteRoute
   DashboardMeusDadosRoute: typeof DashboardMeusDadosRoute
   DashboardMinhasSolicitacoesRoute: typeof DashboardMinhasSolicitacoesRouteWithChildren
   DashboardMinisteriosRoute: typeof DashboardMinisteriosRoute
@@ -1208,6 +1431,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardComunicacaoRoute: DashboardComunicacaoRoute,
   DashboardDevocionaisRoute: DashboardDevocionaisRoute,
   DashboardDiaconiaRoute: DashboardDiaconiaRoute,
+  DashboardGabineteRoute: DashboardGabineteRoute,
   DashboardMeusDadosRoute: DashboardMeusDadosRoute,
   DashboardMinhasSolicitacoesRoute:
     DashboardMinhasSolicitacoesRouteWithChildren,
@@ -1266,12 +1490,24 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDevocionaisSplatRoute: ApiDevocionaisSplatRoute,
   ApiDevocionaisSlugRoute: ApiDevocionaisSlugRoute,
   ApiDevocionaisAccessRoute: ApiDevocionaisAccessRoute,
+  ApiGabineteSplatRoute: ApiGabineteSplatRoute,
+  ApiGabineteAccessRoute: ApiGabineteAccessRoute,
+  ApiGabineteAccountsRoute: ApiGabineteAccountsRoute,
+  ApiGabineteAvisosRoute: ApiGabineteAvisosRoute,
+  ApiGabinetePolicyRoute: ApiGabinetePolicyRoute,
   ApiBoletinsIndexRoute: ApiBoletinsIndexRoute,
   ApiDevocionaisIndexRoute: ApiDevocionaisIndexRoute,
   ApiDevocionaisEditorIdRoute: ApiDevocionaisEditorIdRoute,
+  ApiGabineteSlotsSlotIdRoute: ApiGabineteSlotsSlotIdRoute,
   ApiBoletinsEditorIndexRoute: ApiBoletinsEditorIndexRoute,
   ApiDevocionaisEditorIndexRoute: ApiDevocionaisEditorIndexRoute,
+  ApiGabineteBookingsIndexRoute: ApiGabineteBookingsIndexRoute,
+  ApiGabineteSlotsIndexRoute: ApiGabineteSlotsIndexRoute,
   ApiBoletinsEditorIdFileIdRoute: ApiBoletinsEditorIdFileIdRoute,
+  ApiGabineteBookingsBookingIdNotesRoute:
+    ApiGabineteBookingsBookingIdNotesRoute,
+  ApiGabineteBookingsBookingIdIndexRoute:
+    ApiGabineteBookingsBookingIdIndexRoute,
   CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute:
     CmsFilesItemIdAttachmentIdPublishedRevisionDispositionRoute,
 }

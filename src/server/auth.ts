@@ -69,6 +69,7 @@ const ROLE_MAP: Record<string, AppRole> = {
   elder: "presbitero",
   deacon: "diacono",
   communication: "comunicacao",
+  secretary: "secretaria",
   ministry_leader: "lider_ministerio",
   small_group_leader: "lider_pg",
   mission_leader: "responsavel_missao",
