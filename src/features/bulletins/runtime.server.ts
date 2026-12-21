@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { requireBulletinEditor } from "@/server/editorial-access";
 import { getDb } from "@/server/db";
+import { protectStore } from "@/server/r2-guard";
 import { emptyDeliveryResponse } from "./e03/delivery";
 import { createBulletinService, createR2BulletinStore } from "./service.server";
 
@@ -19,9 +20,11 @@ export function getBulletinService() {
     };
   }
 
+  const db = getDb();
+  const store = createR2BulletinStore(env.BULLETINS_BUCKET);
   return createBulletinService({
-    db: getDb(),
-    store: createR2BulletinStore(env.BULLETINS_BUCKET),
+    db,
+    store: env.R2_MONITOR_ENABLED === "true" ? protectStore(db, store) : store,
     requireEditor: requireBulletinEditor,
   });
 }
