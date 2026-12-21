@@ -1,4 +1,5 @@
 import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
+import { RecadastroNotices } from "@/features/adult-recadastro/RecadastroNotices";
 import { OfficeNotices } from "@/features/pastoral-office/OfficeNotices";
 
 export const Route = createFileRoute("/dashboard/avisos")({
@@ -16,6 +17,7 @@ function AvisosLayout() {
           Voltar ao portal
         </Link>
         <h1 className="font-serif text-3xl font-bold text-primary">Avisos internos</h1>
+        <RecadastroNotices />
         <OfficeNotices />
       </main>
     );

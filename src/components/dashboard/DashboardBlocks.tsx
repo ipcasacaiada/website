@@ -1,4 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
+import { RecadastroNotices } from "@/features/adult-recadastro/RecadastroNotices";
 import { OfficeNotices } from "@/features/pastoral-office/OfficeNotices";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useProfile } from "@/hooks/use-profile";
@@ -76,6 +77,7 @@ export function DashboardTopArea() {
           </Link>
         </CardHeader>
         <CardContent className="space-y-4">
+          <RecadastroNotices compact />
           <OfficeNotices compact />
           <NotificationItem
             title="Reunião de Líderes"
@@ -149,6 +151,7 @@ export function DashboardTopArea() {
             icon={PlusCircle}
           />
           <ShortcutButton label="Gabinete pastoral" to="/dashboard/gabinete" icon={Calendar} />
+          <ShortcutButton label="Recadastramento" to="/dashboard/recadastro" icon={FileText} />
           <ShortcutButton label="Ver Relatórios" to="/dashboard/relatorios" icon={BarChart3} />
           <ShortcutButton label="Meus Dados" to="/dashboard/meus-dados" icon={User} />
           <ShortcutButton label="Avisos" to="/dashboard/avisos" icon={Megaphone} />
@@ -266,11 +269,17 @@ export function RoleBlocks() {
       role: "pastor",
       path: "/dashboard/pastoral",
       reportPath: "/dashboard/relatorios?escopo=pastoral",
-      extraLink: {
-        label: "Gabinete pastoral",
-        to: "/dashboard/gabinete",
-        search: { aba: "pastor" },
-      },
+      extraLinks: [
+        {
+          label: "Declarações enviadas",
+          to: "/dashboard/recadastros",
+        },
+        {
+          label: "Gabinete pastoral",
+          to: "/dashboard/gabinete",
+          search: { aba: "pastor" },
+        },
+      ],
       order: 2,
     },
     {
@@ -281,11 +290,17 @@ export function RoleBlocks() {
       role: "presbitero",
       path: "/dashboard/pastoral",
       reportPath: "/dashboard/relatorios?escopo=pastoral",
-      extraLink: {
-        label: "Gabinete pastoral",
-        to: "/dashboard/gabinete",
-        search: { aba: "pastor" },
-      },
+      extraLinks: [
+        {
+          label: "Declarações enviadas",
+          to: "/dashboard/recadastros",
+        },
+        {
+          label: "Gabinete pastoral",
+          to: "/dashboard/gabinete",
+          search: { aba: "pastor" },
+        },
+      ],
       order: 3,
     },
     {
@@ -420,6 +435,17 @@ export function RoleBlocks() {
               >
                 Acessar Painel
               </Link>
+              {"extraLinks" in block &&
+                block.extraLinks?.map((extraLink) => (
+                  <Link
+                    key={extraLink.label}
+                    to={extraLink.to as any}
+                    search={"search" in extraLink ? (extraLink.search as any) : undefined}
+                    className="z-10 inline-flex items-center justify-center rounded-md border border-accent/40 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-accent transition-colors hover:bg-accent/10 active:scale-95"
+                  >
+                    {extraLink.label}
+                  </Link>
+                ))}
               {"extraLink" in block && block.extraLink && (
                 <Link
                   to={block.extraLink.to as any}
@@ -520,6 +546,7 @@ export function QuickAccess() {
     { label: "Contato", to: "/contato", icon: Mail },
     { label: "Dízimos e ofertas", to: "/doacoes", icon: Heart },
     { label: "Meus dados", to: "/dashboard/meus-dados", icon: User },
+    { label: "Recadastramento", to: "/dashboard/recadastro", icon: FileText },
     { label: "Gabinete pastoral", to: "/dashboard/gabinete", icon: Calendar },
     { label: "Minhas solicitações", to: "/dashboard/minhas-solicitacoes", icon: ClipboardList },
   ];
