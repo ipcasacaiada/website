@@ -6,7 +6,7 @@ import { unstable_splitSqlQuery as splitSqlQuery } from "wrangler";
 const root = path.resolve(import.meta.dirname, "..");
 const bundle = path.join(root, ".cloudflare/output/v1/workers/default/bundle");
 
-export function compiledWorker() {
+export function compiledWorker({ withBulletinsBucket = false } = {}) {
   const modules = {};
   for (const file of readdirSync(bundle, { recursive: true })) {
     if (file.endsWith(".js") || file.endsWith(".mjs")) {
@@ -23,7 +23,12 @@ export function compiledWorker() {
           compatibilityDate: "2026-12-09",
           manifest: { mainModule: "index.js", modulesRoot: bundle, modules },
           assets: { directory: path.join(bundle, "../assets"), hasUserWorker: true },
-          env: { DB: { type: "d1", name: "base-publica-teste" } },
+          env: {
+            DB: { type: "d1", name: "base-publica-teste" },
+            ...(withBulletinsBucket
+              ? { BULLETINS_BUCKET: { type: "r2", name: "boletins-teste" } }
+              : {}),
+          },
         },
       },
     ],
