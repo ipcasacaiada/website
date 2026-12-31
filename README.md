@@ -6,12 +6,12 @@ O frontend preserva o HTML, o CSS, os componentes e a identidade visual aprovado
 
 ## Stack
 
-- TanStack Start, React, TypeScript e Vite
-- Tailwind CSS 4
-- Cloudflare Workers com D1 para banco e sessões
+- Vue 3, Vue Router, TypeScript e Vite
+- Tailwind CSS 4 com DaisyUI
+- Hono no Cloudflare Workers
+- Cloudflare D1 para banco e sessões, Cloudflare R2 para uploads
 - Autenticação própria por e-mail e senha (PBKDF2 + cookie HttpOnly)
 - Resend para confirmação de e-mail e recuperação de senha
-- Implantação no Cloudflare Workers
 
 ## Desenvolvimento local
 
@@ -52,30 +52,61 @@ npm run dev
 
 Com o servidor iniciado, acesse [http://localhost:3000](http://localhost:3000).
 
-## Implantação no Cloudflare Workers
+## Ambientes e implantação
 
-O build é empacotado para o runtime do Cloudflare Workers pelo `@cloudflare/vite-plugin`, configurado em `vite.config.ts` e `cloudflare.config.ts`.
+O projeto tem dois ambientes independentes na mesma conta Cloudflare:
+
+| Ambiente | Branch                   | Worker                 | D1                | R2                     |
+| -------- | ------------------------ | ---------------------- | ----------------- | ---------------------- |
+| Staging  | `master` (branch padrão) | `ipcasacaiada-staging` | `website-staging` | `ipcasacaiada-staging` |
+| Produção | `production`             | `ipcasacaiada`         | `website`         | `ipcasacaiada`         |
+
+O modo do `cloudflare.config.ts` (`staging` ou `production`) seleciona o Worker e os recursos. O GitHub Actions valida todo push, pull request e entrada na merge queue e:
+
+- em pushes para `master`, aplica as migrações e publica em staging;
+- em pushes para `production`, aplica as migrações e publica em produção;
+- permite deploy manual por **Actions → CI → Run workflow**, escolhendo o ambiente.
+
+O job de produção usa o environment `production` do GitHub; o de staging usa o environment `staging`. Configure em cada environment os secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` e a variable `CLOUDFLARE_D1_DATABASE_ID` (usada pelas migrações). Recomenda-se exigir revisores no environment `production`.
+
+O frontend Vue é uma SPA estática e a API roda no Worker (`src/worker.ts`), empacotados pelo `@cloudflare/vite-plugin` conforme `vite.config.ts` e `cloudflare.config.ts`. Para validar o empacotamento sem publicar:
+
+```bash
+npm run build -- --mode staging
+npx cf deploy --dry-run --prebuilt --mode staging
+```
+
+Para publicar manualmente a partir da sua máquina:
 
 ```bash
 npx cf auth login # apenas uma vez
 npx cf d1 migrations apply <DATABASE_ID>
-npm run deploy
+npm run build -- --mode staging # ou production
+npx cf deploy --prebuilt --mode staging # ou production
 ```
 
-Antes do primeiro deploy, configure `RESEND_API_KEY` como secret do Worker no dashboard: **Workers & Pages → ipcasacaiada → Settings → Variables and Secrets → Add**. O remetente `EMAIL_FROM` fica versionado em `cloudflare.config.ts`. Para validar o empacotamento sem publicar, rode `npx cf deploy --dry-run`.
+Antes de usar os fluxos de e-mail, configure `RESEND_API_KEY` como secret de cada Worker no dashboard. O remetente `EMAIL_FROM` fica versionado em `cloudflare.config.ts`.
 
-Em produção, o job de deploy do GitHub Actions aplica as migrações pendentes antes de publicar. Sem `--local`, o `cf d1 migrations apply` atua no banco remoto; use `<DATABASE_ID>` no formato UUID (nomes e bindings não são aceitos).
+### Primeira configuração dos recursos
 
-Com os secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` e a variable `CLOUDFLARE_D1_DATABASE_ID` (UUID do banco) configurados no environment `production` do GitHub, merges na branch `master` aplicam as migrações e publicam automaticamente pelo GitHub Actions. Para publicar sem um novo push, use **Actions → CI → Run workflow**.
+```bash
+npx cf d1 create website
+npx cf d1 create website-staging
+npx cf r2 buckets create --name ipcasacaiada
+npx cf r2 buckets create --name ipcasacaiada-staging
+```
+
+Anote os IDs retornados por `cf d1 create` e cadastre-os como `CLOUDFLARE_D1_DATABASE_ID` nos environments `production` e `staging`. As migrações exigem o UUID do banco.
 
 ## Ambientes
 
-- Repositório GitHub: `arthurlma/site-ipcc` (privado).
-- Banco: Cloudflare D1 `website`, binding `DB`.
-- Schema e dados iniciais: `migrations/`.
+- Repositório GitHub: `ipcasacaiada/website` (privado).
+- Bancos: Cloudflare D1 `website` (produção) e `website-staging` (staging), binding `DB`.
+- Buckets: Cloudflare R2 `ipcasacaiada` (produção) e `ipcasacaiada-staging` (staging), binding `UPLOADS`.
+- Schema: `migrations/0001_initial.sql` (usuários, sessões, tokens, solicitações e mensagens).
 - Sessões e credenciais: D1; senhas protegidas com PBKDF2-SHA256.
-- E-mails transacionais: Resend; `EMAIL_FROM` versionado em `cloudflare.config.ts` e `RESEND_API_KEY` configurada no Worker pelo dashboard.
-- Autenticação de deploy: `npx cf auth login`.
+- E-mails transacionais: Resend; `EMAIL_FROM` versionado em `cloudflare.config.ts` e `RESEND_API_KEY` configurada em cada Worker pelo dashboard.
+- Autenticação de deploy: `npx cf auth login` ou `CLOUDFLARE_API_TOKEN`.
 
 ## Organização dos trabalhos
 
