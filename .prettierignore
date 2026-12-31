@@ -1,10 +1,4 @@
-node_modules
-dist
-.output
-.vinxi
-.wrangler
-.cloudflare
-migrations
-pnpm-lock.yaml
 package-lock.json
-routeTree.gen.ts
+dist
+.cloudflare
+node_modules
