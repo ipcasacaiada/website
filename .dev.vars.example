@@ -1,4 +1,5 @@
 # Copie para .dev.vars e preencha com credenciais locais.
+# Para desenvolver com o modo staging, copie também para .dev.vars.staging.
 # Crie uma API key em https://resend.com/api-keys.
 RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxx
 
